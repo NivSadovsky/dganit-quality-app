@@ -41,14 +41,25 @@ Font.register({
 const styles = StyleSheet.create({
   page: { padding: 28, fontFamily: "Heebo", fontSize: 9, direction: "rtl", textAlign: "right" },
   pageEn: { padding: 28, fontFamily: "Heebo", fontSize: 9, direction: "ltr", textAlign: "left" },
+  // English header: children are [logo, title]; row-reverse puts the logo on
+  // the right and the title on the left (mirror image of the Hebrew page).
   headerRow: {
-    // react-pdf's Yoga layout mirrors flexDirection based on the page's
-    // `direction` — plain "row" on an rtl page puts the first JSX child
-    // (the logo) on the right and the second (title block) on the left,
-    // which is backwards for a Hebrew report. row-reverse corrects it here
-    // and, by the same mirroring, also gives the desired logo-right /
-    // title-left layout on the ltr English page — see renderInspectionEnglishPdf.
     flexDirection: "row-reverse",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 12,
+    borderBottom: "2pt solid #0b2f6b",
+    paddingBottom: 8,
+  },
+  // react-pdf (as of 4.5) does NOT mirror flexDirection under direction:
+  // "rtl" — "row" always puts the first child on the left, "row-reverse" on
+  // the right (verified by measuring rendered x positions). So the Hebrew
+  // report states row-reverse explicitly wherever the first child (first
+  // table column, first detail, first photo) must sit on the right. The
+  // Hebrew header's children are [logo, title] with plain "row": logo left,
+  // title right.
+  headerRowRtl: {
+    flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 12,
@@ -80,11 +91,14 @@ const styles = StyleSheet.create({
     textAlign: "left",
   },
   kvGrid: { flexDirection: "row", flexWrap: "wrap" },
+  kvGridRtl: { flexDirection: "row-reverse", flexWrap: "wrap" },
   kvItem: { width: "50%", flexDirection: "row", paddingVertical: 2, gap: 4 },
+  kvItemRtl: { width: "50%", flexDirection: "row-reverse", paddingVertical: 2, gap: 4 },
   kvLabel: { color: "#555", fontWeight: "bold" },
-  kvValue: { flexGrow: 1 },
+  kvValue: { flexShrink: 1 },
   table: { borderTop: "0.5pt solid #ccc", borderLeft: "0.5pt solid #ccc" },
   tr: { flexDirection: "row" },
+  trRtl: { flexDirection: "row-reverse" },
   th: {
     flex: 1,
     borderRight: "0.5pt solid #ccc",
@@ -124,6 +138,7 @@ const styles = StyleSheet.create({
   conclusions: { marginTop: 4, lineHeight: 1.4, textAlign: "right" },
   conclusionsEn: { marginTop: 4, lineHeight: 1.4, textAlign: "left" },
   photoGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 4 },
+  photoGridRtl: { flexDirection: "row-reverse", flexWrap: "wrap", gap: 8, marginTop: 4 },
   photoGroupGap: { height: 14, width: "100%" },
   photoBoxLandscape: { width: 170 },
   photoLandscape: { width: 170, height: 128, objectFit: "contain" },
@@ -193,7 +208,9 @@ function PhotosSection({
   portrait,
   sectionTitleStyle,
   sectionTitleText,
+  rtl,
 }: {
+  rtl?: boolean;
   landscape: PhotoWithPath[];
   portrait: PhotoWithPath[];
   sectionTitleStyle: Style;
@@ -204,9 +221,9 @@ function PhotosSection({
     <View>
       <Text style={sectionTitleStyle}>{sectionTitleText}</Text>
       {landscape.length > 0 && (
-        <View style={styles.photoGrid}>
+        <View style={rtl ? styles.photoGridRtl : styles.photoGrid}>
           {landscape.map((p) => (
-            <View key={p.id} style={styles.photoBoxLandscape}>
+            <View key={p.id} style={styles.photoBoxLandscape} wrap={false}>
               {/* eslint-disable-next-line jsx-a11y/alt-text */}
               <Image src={p.absPath} style={styles.photoLandscape} />
               {p.note && <Text style={styles.photoNote}>{pdfSafe(p.note)}</Text>}
@@ -216,9 +233,9 @@ function PhotosSection({
       )}
       {landscape.length > 0 && portrait.length > 0 && <View style={styles.photoGroupGap} />}
       {portrait.length > 0 && (
-        <View style={styles.photoGrid}>
+        <View style={rtl ? styles.photoGridRtl : styles.photoGrid}>
           {portrait.map((p) => (
-            <View key={p.id} style={styles.photoBoxPortrait}>
+            <View key={p.id} style={styles.photoBoxPortrait} wrap={false}>
               {/* eslint-disable-next-line jsx-a11y/alt-text */}
               <Image src={p.absPath} style={styles.photoPortrait} />
               {p.note && <Text style={styles.photoNote}>{pdfSafe(p.note)}</Text>}
@@ -263,7 +280,7 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
   const doc = (
     <Document title={`דוח בקרת איכות ${inspection.serialNumber}`} author="Sadovsky Ltd">
       <Page size="A4" style={styles.page} wrap>
-        <View style={styles.headerRow}>
+        <View style={styles.headerRowRtl}>
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
           <Image src={logoPath} style={styles.logo} />
           <View>
@@ -274,7 +291,7 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
         </View>
 
         <Text style={styles.sectionTitle}>פרטים כלליים</Text>
-        <View style={styles.kvGrid}>
+        <View style={styles.kvGridRtl}>
           <KV label="תיאור המוצר" value={inspection.productDescription} />
           <KV label="קוד פריט סדובסקי" value={inspection.itemCodeSadovsky} />
           <KV label="מידות לפי מפרט" value={inspection.specDimensions} />
@@ -289,7 +306,7 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
         </View>
 
         <Text style={styles.sectionTitle}>פרטי המדגם</Text>
-        <View style={styles.kvGrid}>
+        <View style={styles.kvGridRtl}>
           <KV label="כמות לבדיקה" value={inspection.qtyToInspect?.toString()} />
           <KV label="כמות קרטונים לבדיקה" value={inspection.cartonsToInspect?.toString()} />
           <KV label="כמות בהזמנה" value={inspection.qtyInOrder?.toString()} />
@@ -303,7 +320,7 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
             <View key={section}>
               <Text style={styles.sectionTitle}>{CHECK_SECTION_LABELS_HE[section]}</Text>
               <View style={styles.table}>
-                <View style={styles.tr}>
+                <View style={styles.trRtl}>
                   <Text style={[styles.th, styles.tdLabel]}></Text>
                   <Text style={styles.th}>{CHECK_RESULT_LABELS_HE.OK}</Text>
                   <Text style={styles.th}>{CHECK_RESULT_LABELS_HE.NOT_OK}</Text>
@@ -311,7 +328,7 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
                   <Text style={[styles.th, { flex: 2 }]}>הערות</Text>
                 </View>
                 {rows.map((row) => (
-                  <View style={styles.tr} key={row.id}>
+                  <View style={styles.trRtl} key={row.id}>
                     <Text style={[styles.td, styles.tdLabel]}>{row.label}</Text>
                     <Text style={[styles.td, row.result === "OK" ? styles.tdOk : {}]}>
                       {row.result === "OK" ? "V" : ""}
@@ -334,7 +351,7 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
           <View>
             <Text style={styles.sectionTitle}>מידות ומשקלים</Text>
             <View style={styles.table}>
-              <View style={styles.tr}>
+              <View style={styles.trRtl}>
                 {measurementColumns.map((col) => (
                   <Text style={styles.th} key={col.key}>
                     {col.labelHe}
@@ -342,7 +359,7 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
                 ))}
               </View>
               {inspection.measurements.map((m) => (
-                <View style={styles.tr} key={m.id}>
+                <View style={styles.trRtl} key={m.id}>
                   {measurementColumns.map((col) => (
                     <Text style={styles.td} key={col.key}>
                       {pdfSafe(String(m[col.key] ?? ""))}
@@ -358,12 +375,12 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
           <View>
             <Text style={styles.sectionTitle}>פירוט ממצאי הבדיקה</Text>
             <View style={styles.table}>
-              <View style={styles.tr}>
+              <View style={styles.trRtl}>
                 <Text style={[styles.th, { flex: 3 }]}>ממצא</Text>
                 <Text style={styles.th}>דרגת חומרה</Text>
               </View>
               {inspection.findings.map((f) => (
-                <View style={styles.tr} key={f.id}>
+                <View style={styles.trRtl} key={f.id}>
                   <Text style={[styles.td, { flex: 3 }]}>{pdfSafe(f.text)}</Text>
                   <Text style={styles.td}>
                     {SEVERITY_LABELS_HE[f.severity as keyof typeof SEVERITY_LABELS_HE]}
@@ -378,6 +395,7 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
         <Text style={styles.conclusions}>{inspection.conclusions ? pdfSafe(inspection.conclusions) : "—"}</Text>
 
         <PhotosSection
+          rtl
           landscape={landscape}
           portrait={portrait}
           sectionTitleStyle={styles.sectionTitle}
@@ -555,7 +573,7 @@ export async function renderInspectionEnglishPdf(inspection: InspectionFull): Pr
 
 function KV({ label, value, ltr }: { label: string; value?: string | null; ltr?: boolean }) {
   return (
-    <View style={styles.kvItem}>
+    <View style={ltr ? styles.kvItem : styles.kvItemRtl}>
       <Text style={styles.kvLabel}>{label}:</Text>
       <Text style={[styles.kvValue, ltr ? { textAlign: "left" } : { textAlign: "right" }]}>
         {value ? pdfSafe(value) : "—"}
