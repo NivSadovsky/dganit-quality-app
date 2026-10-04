@@ -8,7 +8,7 @@ import { getSession } from "@/lib/session";
 const codeSchema = z.string().regex(/^\d{9}$/, "יש להזין קוד בן 9 ספרות");
 
 export async function login(_prevState: { error?: string } | undefined, formData: FormData) {
-  const parsed = codeSchema.safeParse(formData.get("code"));
+  const parsed = codeSchema.safeParse(formData.get("dganit-qc-pin"));
   if (!parsed.success) {
     return { error: parsed.error.issues[0]?.message ?? "קוד לא תקין" };
   }

@@ -13,7 +13,8 @@ export function LoginForm() {
         inputMode="numeric"
         pattern="\d{9}"
         maxLength={9}
-        name="code"
+        name="dganit-qc-pin"
+        autoComplete="current-password"
         autoFocus
         placeholder="000000000"
         className="w-full rounded-xl border border-zinc-300 px-4 py-3 text-center text-2xl tracking-[0.3em] focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
