@@ -177,3 +177,13 @@ export const MEASUREMENT_COLUMNS: Record<
 };
 
 export const INSPECTION_COUNTER_START = 23456;
+
+// Supplier follow-up lifecycle for a whole order — see PurchaseOrder.supplierContactStatus.
+export const SUPPLIER_CONTACT_STATUSES = ["NEEDED", "CONTACTED", "RESOLVED"] as const;
+export type SupplierContactStatus = (typeof SUPPLIER_CONTACT_STATUSES)[number];
+
+export const SUPPLIER_CONTACT_LABELS_HE: Record<SupplierContactStatus, string> = {
+  NEEDED: "נדרשת פנייה לספק",
+  CONTACTED: "נעשתה פנייה לספק",
+  RESOLVED: "הטיפול הושלם",
+};

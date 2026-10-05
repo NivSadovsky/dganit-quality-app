@@ -5,8 +5,17 @@ import Link from "next/link";
 import type { OrderItem } from "@/generated/prisma/client";
 import { setItemDecision, updateOrderItem, deleteOrderItem } from "./actions";
 import type { ItemDecision } from "@/lib/constants";
+import { TONE_CLASSES, type Tone } from "@/lib/inspectionTone";
 
-export function ItemRow({ item, orderId }: { item: OrderItem; orderId: string }) {
+export function ItemRow({
+  item,
+  orderId,
+  tone,
+}: {
+  item: OrderItem;
+  orderId: string;
+  tone: Tone | null;
+}) {
   const [editing, setEditing] = useState(item.needsCodeAssignment);
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -56,8 +65,12 @@ export function ItemRow({ item, orderId }: { item: OrderItem; orderId: string })
 
   return (
     <div
-      className={`rounded-2xl bg-white p-4 shadow-sm ring-1 ${
-        item.needsCodeAssignment ? "ring-amber-300" : "ring-zinc-200"
+      className={`rounded-2xl p-4 shadow-sm ring-1 ${
+        item.needsCodeAssignment
+          ? "bg-white ring-amber-300"
+          : tone
+            ? TONE_CLASSES[tone]
+            : "bg-white ring-zinc-200"
       }`}
     >
       {editing ? (

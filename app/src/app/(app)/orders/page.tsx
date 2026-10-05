@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
+import { toneFromInspections } from "@/lib/inspectionTone";
 import { OrdersList, type OrderListRow } from "./OrdersList";
 
 function formatDate(d: Date) {
@@ -11,7 +12,17 @@ export default async function OrdersPage() {
     orderBy: { createdAt: "desc" },
     include: {
       _count: { select: { items: true } },
-      items: { select: { inspections: { select: { inspectionDate: true } } } },
+      items: {
+        select: {
+          inspections: {
+            select: {
+              inspectionDate: true,
+              status: true,
+              findings: { select: { text: true, severity: true } },
+            },
+          },
+        },
+      },
     },
   });
 
@@ -31,6 +42,8 @@ export default async function OrdersPage() {
       containerNumber: order.containerNumber,
       itemCount: order._count.items,
       inspectionDate: minDate ? formatDate(minDate) : null,
+      tone: toneFromInspections(order.items.flatMap((item) => item.inspections)),
+      supplierContactStatus: order.supplierContactStatus,
     };
   });
 
@@ -38,6 +51,12 @@ export default async function OrdersPage() {
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4">
       <div className="flex items-center justify-between">
         <h1 className="text-xl font-bold text-brand">הזמנות</h1>
+        <a
+          href="/export/inspections"
+          className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-brand ring-1 ring-brand"
+        >
+          הורדת אקסל
+        </a>
         <Link
           href="/orders/import"
           className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white"

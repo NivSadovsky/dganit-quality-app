@@ -2,6 +2,8 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { fileUrl } from "@/lib/storage";
+import { toneFromInspections } from "@/lib/inspectionTone";
+import { SUPPLIER_CONTACT_LABELS_HE, type SupplierContactStatus } from "@/lib/constants";
 import { ItemRow } from "./ItemRow";
 import { AddItemForm } from "./AddItemForm";
 import { DeleteOrderButton } from "./DeleteOrderButton";
@@ -16,7 +18,14 @@ export default async function OrderPage({
 
   const order = await db.purchaseOrder.findUnique({
     where: { id: orderId },
-    include: { items: { orderBy: { rowIndex: "asc" } } },
+    include: {
+      items: {
+        orderBy: { rowIndex: "asc" },
+        include: {
+          inspections: { select: { status: true, findings: { select: { text: true, severity: true } } } },
+        },
+      },
+    },
   });
   if (!order) notFound();
 
@@ -39,6 +48,11 @@ export default async function OrderPage({
         {order.containerNumber && (
           <p className="mt-1 text-sm text-zinc-500">מכולה: {order.containerNumber}</p>
         )}
+        {order.supplierContactStatus && (
+          <Link href="/supplier-contacts" className="mt-2 inline-block text-sm font-medium text-brand underline">
+            {SUPPLIER_CONTACT_LABELS_HE[order.supplierContactStatus as SupplierContactStatus]}
+          </Link>
+        )}
       </div>
 
       {warnings.length > 0 && (
@@ -54,7 +68,7 @@ export default async function OrderPage({
 
       <div className="flex flex-col gap-2">
         {order.items.map((item) => (
-          <ItemRow key={item.id} item={item} orderId={order.id} />
+          <ItemRow key={item.id} item={item} orderId={order.id} tone={toneFromInspections(item.inspections)} />
         ))}
         <AddItemForm purchaseOrderId={order.id} />
       </div>

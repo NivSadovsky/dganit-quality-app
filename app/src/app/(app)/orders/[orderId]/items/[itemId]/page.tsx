@@ -15,6 +15,7 @@ import { ConclusionsCard } from "./ConclusionsCard";
 import { CloseInspectionButton } from "./CloseInspectionButton";
 import { ProductTypeSelect } from "./ProductTypeSelect";
 import { RegenerateReportButton } from "./RegenerateReportButton";
+import { SupplierContactToggle } from "./SupplierContactToggle";
 
 export default async function InspectionItemPage({
   params,
@@ -73,6 +74,10 @@ export default async function InspectionItemPage({
             <RegenerateReportButton inspectionId={inspection.id} />
           </div>
         </div>
+        <SupplierContactToggle
+          inspectionId={inspection.id}
+          needed={inspection.supplierContactNeeded}
+        />
       </div>
     );
   }
@@ -116,6 +121,7 @@ export default async function InspectionItemPage({
         rows={inspection.measurements}
       />
       <FindingsList inspectionId={inspection.id} findings={inspection.findings} />
+      <SupplierContactToggle inspectionId={inspection.id} needed={inspection.supplierContactNeeded} />
       <PhotoGallery inspectionId={inspection.id} photos={inspection.photos} />
       <ConclusionsCard inspectionId={inspection.id} conclusions={inspection.conclusions} />
 

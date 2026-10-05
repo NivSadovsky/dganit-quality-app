@@ -9,6 +9,7 @@ import { saveFile } from "@/lib/storage";
 import { CHECK_RESULTS, SEVERITIES, PRODUCT_TYPES } from "@/lib/constants";
 import { renderInspectionPdf, renderInspectionEnglishPdf } from "@/lib/pdf/renderInspectionPdf";
 import { inspectionInclude, startInspection } from "@/lib/inspections";
+import { autoFlagSupplierContact, setInspectionSupplierContact } from "@/lib/supplierContact";
 
 async function revalidateInspection(inspectionId: string) {
   const inspection = await db.inspection.findUnique({
@@ -160,7 +161,21 @@ export async function updateFinding(
       ...(data.severity ? { severity: z.enum(SEVERITIES).parse(data.severity) } : {}),
     },
   });
+  if (finding.severity === "MEDIUM" || finding.severity === "HIGH") {
+    await autoFlagSupplierContact(finding.inspectionId);
+  }
   await revalidateInspection(finding.inspectionId);
+}
+
+// Manual switch below the findings. Sets supplierContactManual so automation
+// (a later MEDIUM/HIGH finding) never overrides what the manager chose.
+export async function setSupplierContactNeeded(inspectionId: string, needed: boolean) {
+  await requireUser();
+  const orderId = await setInspectionSupplierContact(inspectionId, needed, true);
+  await revalidateInspection(inspectionId);
+  revalidatePath("/orders");
+  revalidatePath(`/orders/${orderId}`);
+  revalidatePath("/supplier-contacts");
 }
 
 export async function deleteFinding(findingId: string) {

@@ -35,6 +35,12 @@ model PurchaseOrder {
   sourceFileName  String
   createdAt       DateTime  @default(now())
 
+  // Supplier follow-up for the whole order: null = none needed, otherwise
+  // NEEDED (red) -> CONTACTED (yellow) -> RESOLVED (green). Set when any of
+  // the order's inspections is flagged (see supplierContactNeeded on Inspection).
+  supplierContactStatus    String?
+  supplierContactUpdatedAt DateTime?
+
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id])
 
@@ -127,6 +133,13 @@ model Inspection {
   // is required) — see src/app/(app)/orders/[orderId]/items/[itemId]/translate.
   inspectorNameEn String?
   conclusionsEn   String?
+
+  // Whether this inspection needs a supplier follow-up. Switched on
+  // automatically by a MEDIUM/HIGH finding, unless supplierContactManual is
+  // set — once the inspector/manager has touched the switch, their choice
+  // always wins and automation leaves it alone.
+  supplierContactNeeded Boolean @default(false)
+  supplierContactManual Boolean @default(false)
 
   pdfUrl         String? // Hebrew report, set once closed
   pdfUrlEn       String? // English report, set once translated and generated

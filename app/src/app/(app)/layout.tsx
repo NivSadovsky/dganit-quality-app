@@ -2,11 +2,16 @@ import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
+import { db } from "@/lib/db";
 import { logout } from "@/app/login/actions";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
+
+  const openSupplierContacts = await db.purchaseOrder.count({
+    where: { supplierContactStatus: "NEEDED" },
+  });
 
   return (
     <div className="flex min-h-full flex-col">
@@ -25,6 +30,14 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           איכות ובקלות
         </div>
         <div className="flex items-center justify-between gap-3 text-sm sm:justify-end">
+          <Link href="/supplier-contacts" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
+            פניות לספקים
+            {openSupplierContacts > 0 && (
+              <span className="ms-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold">
+                {openSupplierContacts}
+              </span>
+            )}
+          </Link>
           <span className="opacity-90">{user.name}</span>
           <form action={logout}>
             <button className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
