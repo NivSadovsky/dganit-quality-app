@@ -23,8 +23,10 @@ model User {
   role      String   @default("INSPECTOR") // INSPECTOR | ADMIN
   createdAt DateTime @default(now())
 
-  purchaseOrders PurchaseOrder[]
-  inspections    Inspection[]
+  purchaseOrders           PurchaseOrder[]
+  inspections              Inspection[]
+  productionRounds         ProductionRound[]
+  subcontractorInspections SubcontractorInspection[]
 }
 
 model PurchaseOrder {
@@ -65,7 +67,7 @@ model ProductMaster {
 }
 
 model OrderItem {
-  id          String @id @default(cuid())
+  id          String  @id @default(cuid())
   rowIndex    Int // original row order in the PO
   itemCode    String? // blank when the PO row had no barcode
   description String
@@ -182,8 +184,8 @@ model InspectionMeasurement {
   padWeightG   Float? // SCRUBBER — משקל כרית
   thicknessCm  Float? // SCRUBBER — עובי
 
-  rollWeightG           Float?  // FABRIC — משקל גליל
-  threadThicknessMicron Float?  // FABRIC — עובי חוט
+  rollWeightG           Float? // FABRIC — משקל גליל
+  threadThicknessMicron Float? // FABRIC — עובי חוט
   fabricType            String? // FABRIC — סוג הבד
 
   inspectionId String
@@ -212,4 +214,142 @@ model InspectionPhoto {
 
   inspectionId String
   inspection   Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+}
+
+// ---- Production-floor quality checks (no purchase order) ------------------
+// Mirrors Dganit's daily Excel sheet: one sheet per day, several numbered
+// inspection rounds, and in each round one column pair per machine.
+
+model ProductionMachine {
+  id    String @id @default(cuid())
+  name  String @unique // e.g. "US01"
+  order Int
+
+  // What the machine was last set to, so a new round starts pre-filled:
+  // the same worker usually stays on the same machine day after day.
+  lastWorkerName String?
+  lastInactive   Boolean @default(false)
+  retired        Boolean @default(false) // hidden from new rounds, history kept
+
+  checks ProductionCheck[]
+}
+
+model FabricType {
+  id    String @id @default(cuid())
+  name  String @unique
+  order Int
+
+  createdAt DateTime @default(now())
+}
+
+model ProductionDay {
+  id   String @id @default(cuid())
+  date String @unique // Israel calendar day, "YYYY-MM-DD"
+
+  createdAt DateTime @default(now())
+
+  rounds ProductionRound[]
+}
+
+model ProductionRound {
+  id      String  @id @default(cuid())
+  number  Int // 1, 2, 3... counted within the day
+  remarks String? // free text, the "הערות" column of the sheet
+
+  createdAt DateTime @default(now())
+
+  dayId String
+  day   ProductionDay @relation(fields: [dayId], references: [id], onDelete: Cascade)
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id])
+
+  checks ProductionCheck[]
+
+  @@unique([dayId, number])
+}
+
+model ProductionCheck {
+  id String @id @default(cuid())
+
+  roundId String
+  round   ProductionRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+
+  machineId String
+  machine   ProductionMachine @relation(fields: [machineId], references: [id])
+
+  // Snapshot for this round so history stays correct if the worker changes.
+  workerName String?
+  inactive   Boolean @default(false)
+
+  fabricType String?
+  // Set automatically (stored UTC, shown in Israel time) the first time the
+  // machine's check is filled in.
+  checkedAt  DateTime?
+
+  // OK | NOT_OK | null (not checked); the note is only used when NOT_OK
+  edges       String?
+  edgesNote   String?
+  welding     String?
+  weldingNote String?
+  holes       String? // חורים בתפר
+  holesNote   String?
+
+  // Free text, as on the sheet
+  length    String?
+  width     String?
+  thickness String?
+
+  @@unique([roundId, machineId])
+}
+
+// ---- Finished goods from subcontractors (no purchase order) ----------------
+// A general format: the date is chosen up front, the subcontractor comes from
+// a growing list, and an inspection holds up to 20 free-text products.
+
+model Subcontractor {
+  id    String @id @default(cuid())
+  name  String @unique
+  order Int
+
+  createdAt DateTime @default(now())
+
+  inspections SubcontractorInspection[]
+}
+
+model SubcontractorInspection {
+  id     String @id @default(cuid())
+  date   String // chosen when the inspection is started, "YYYY-MM-DD"
+  status String @default("OPEN") // OPEN | FINISHED
+
+  createdAt DateTime @default(now())
+
+  subcontractorId String
+  subcontractor   Subcontractor @relation(fields: [subcontractorId], references: [id])
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id])
+
+  products SubcontractorProduct[]
+}
+
+model SubcontractorProduct {
+  id       String @id @default(cuid())
+  position Int // 1..20 within the inspection
+
+  name String @default("") // free text
+
+  // Free text, as for production checks
+  length    String?
+  width     String?
+  thickness String?
+
+  // Visual check: pressed "תקין" (OK), or described an issue (ISSUE + note).
+  visual     String?
+  visualNote String?
+
+  inspectionId String
+  inspection   SubcontractorInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+
+  @@unique([inspectionId, position])
 }

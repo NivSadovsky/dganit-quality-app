@@ -29,7 +29,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <span className="hidden sm:inline">סדובסקי - </span>
           איכות ובקלות
         </div>
-        <div className="flex items-center justify-between gap-3 text-sm sm:justify-end">
+        <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:justify-end sm:gap-3">
+          <Link href="/orders" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
+            הזמנות
+          </Link>
+          <Link href="/production" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
+            בדיקות ייצור
+          </Link>
+          <Link href="/subcontractors" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
+            קבלני משנה
+          </Link>
           <Link href="/supplier-contacts" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
             פניות לספקים
             {openSupplierContacts > 0 && (
