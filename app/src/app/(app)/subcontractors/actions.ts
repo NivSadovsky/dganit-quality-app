@@ -6,7 +6,8 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { DATE_STRING_RE } from "@/lib/israelTime";
-import { MAX_SUBCONTRACTOR_PRODUCTS } from "@/lib/production";
+import { MAX_SUBCONTRACTOR_PHOTOS, MAX_SUBCONTRACTOR_PRODUCTS } from "@/lib/production";
+import { deleteFile, saveFile } from "@/lib/storage";
 
 const startSchema = z.object({
   date: z.string().regex(DATE_STRING_RE, "תאריך לא תקין"),
@@ -34,6 +35,7 @@ export async function startSubcontractorInspection(formData: FormData) {
       date,
       subcontractorId: subcontractor.id,
       createdById: user.id,
+      inspectorName: user.name,
       products: { create: { position: 1 } },
     },
   });
@@ -47,6 +49,7 @@ const patchSchema = z
     length: z.string().trim().max(40).nullable(),
     width: z.string().trim().max(40).nullable(),
     thickness: z.string().trim().max(40).nullable(),
+    dimensionsStatus: z.enum(["OK", "NOT_OK"]).nullable(),
     visual: z.enum(["OK", "ISSUE"]).nullable(),
     visualNote: z.string().trim().max(2000).nullable(),
   })
@@ -120,4 +123,80 @@ export async function setSubcontractorInspectionStatus(
   });
   revalidatePath(`/subcontractors/${inspectionId}`);
   revalidatePath("/subcontractors");
+}
+
+const detailsSchema = z
+  .object({
+    productDescription: z.string().trim().max(300).nullable(),
+    itemCode: z.string().trim().max(80).nullable(),
+    inspectorName: z.string().trim().max(80).nullable(),
+    generalText: z.string().trim().max(4000).nullable(),
+    remarks: z.string().trim().max(4000).nullable(),
+  })
+  .partial()
+  .strict();
+
+// General details and the closing remarks, filled in by hand.
+export async function updateSubcontractorDetails(
+  inspectionId: string,
+  patchInput: z.input<typeof detailsSchema>
+) {
+  await requireUser();
+  await assertOpen(inspectionId);
+  const patch = detailsSchema.parse(patchInput);
+  const data = Object.fromEntries(
+    Object.entries(patch).map(([k, v]) => [k, v === "" ? null : v])
+  ) as typeof patch;
+  await db.subcontractorInspection.update({ where: { id: inspectionId }, data });
+}
+
+// ---- photos ---------------------------------------------------------------
+
+export async function uploadSubcontractorPhoto(inspectionId: string, formData: FormData) {
+  await requireUser();
+  await assertOpen(inspectionId);
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) throw new Error("לא נבחר קובץ");
+  if (!file.type.startsWith("image/")) throw new Error("ניתן להעלות תמונות בלבד");
+
+  const count = await db.subcontractorPhoto.count({ where: { inspectionId } });
+  if (count >= MAX_SUBCONTRACTOR_PHOTOS) {
+    throw new Error(`ניתן להעלות עד ${MAX_SUBCONTRACTOR_PHOTOS} תמונות`);
+  }
+
+  const rawExt = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const ext = /^[a-z0-9]{1,5}$/.test(rawExt) ? rawExt : "jpg";
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const url = await saveFile(`subcontractor-photos/${inspectionId}/${Date.now()}.${ext}`, buffer);
+
+  const last = await db.subcontractorPhoto.aggregate({ where: { inspectionId }, _max: { order: true } });
+  await db.subcontractorPhoto.create({
+    data: { inspectionId, url, order: (last._max.order ?? -1) + 1 },
+  });
+  revalidatePath(`/subcontractors/${inspectionId}`);
+}
+
+export async function updateSubcontractorPhotoNote(photoId: string, note: string) {
+  await requireUser();
+  const photo = await db.subcontractorPhoto.findUniqueOrThrow({
+    where: { id: photoId },
+    select: { inspectionId: true },
+  });
+  await assertOpen(photo.inspectionId);
+  await db.subcontractorPhoto.update({
+    where: { id: photoId },
+    data: { note: note.trim() === "" ? null : note.trim().slice(0, 300) },
+  });
+}
+
+export async function deleteSubcontractorPhoto(photoId: string) {
+  await requireUser();
+  const photo = await db.subcontractorPhoto.findUniqueOrThrow({
+    where: { id: photoId },
+    select: { inspectionId: true, url: true },
+  });
+  await assertOpen(photo.inspectionId);
+  await db.subcontractorPhoto.delete({ where: { id: photoId } });
+  await deleteFile(photo.url);
+  revalidatePath(`/subcontractors/${photo.inspectionId}`);
 }

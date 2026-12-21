@@ -178,14 +178,15 @@ function formatDate(d: Date) {
   return new Intl.DateTimeFormat("he-IL").format(d);
 }
 
-type PhotoWithPath = InspectionFull["photos"][number] & { absPath: string };
+// The minimum a photo needs to be laid out — shared with other reports.
+export type PhotoWithPath = { id: string; note: string | null; absPath: string };
 
 // Grouped landscape-then-portrait (with a full-row gap between the two
 // groups) so photos of the same shape line up together instead of an
 // uneven mix — landscape photos get a wide/short box, portrait photos a
 // narrow/tall one, both using objectFit "contain" so the full photo shows
 // instead of being center-cropped to fill a fixed square.
-async function groupPhotosByOrientation(
+export async function groupPhotosByOrientation(
   photos: PhotoWithPath[]
 ): Promise<{ landscape: PhotoWithPath[]; portrait: PhotoWithPath[] }> {
   const landscape: PhotoWithPath[] = [];
@@ -203,7 +204,7 @@ async function groupPhotosByOrientation(
   return { landscape, portrait };
 }
 
-function PhotosSection({
+export function PhotosSection({
   landscape,
   portrait,
   sectionTitleStyle,
@@ -247,10 +248,10 @@ function PhotosSection({
   );
 }
 
-function SignatureBlock() {
+export function SignatureBlock() {
   const logoPath = join(process.cwd(), "public", "logo.png");
   return (
-    <View style={styles.signatureBlock}>
+    <View style={styles.signatureBlock} wrap={false}>
       <Svg width={140} height={36} viewBox="0 0 140 36">
         <Path
           d="M6,26 C14,6 20,32 28,16 C34,4 40,30 48,14 C54,4 58,26 66,18 C72,12 76,24 84,14 C90,6 94,22 102,16 C108,12 112,20 120,10 C124,6 128,14 134,8"

@@ -16,6 +16,7 @@ type ProductRow = {
   length: string | null;
   width: string | null;
   thickness: string | null;
+  dimensionsStatus: "OK" | "NOT_OK" | null;
   visual: "OK" | "ISSUE" | null;
   visualNote: string | null;
 };
@@ -146,9 +147,9 @@ function ProductCard({
   };
 
   const tone =
-    row.visual === "ISSUE"
+    row.visual === "ISSUE" || row.dimensionsStatus === "NOT_OK"
       ? "bg-red-50 ring-red-300"
-      : row.visual === "OK"
+      : row.visual === "OK" && row.dimensionsStatus !== null
         ? "bg-green-50 ring-green-300"
         : "bg-white ring-zinc-200";
 
@@ -172,13 +173,37 @@ function ProductCard({
         className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
       />
 
-      <p className="mb-1 mt-3 text-sm font-medium">מידות</p>
+      <div className="mb-1 mt-3 flex items-center justify-between gap-2">
+        <p className="text-sm font-medium">מידות</p>
+        <div className="flex gap-1.5">
+          <button
+            disabled={readOnly}
+            onClick={() => save({ dimensionsStatus: row.dimensionsStatus === "OK" ? null : "OK" })}
+            className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
+              row.dimensionsStatus === "OK" ? "bg-green-600 text-white" : "bg-zinc-100 text-zinc-700"
+            }`}
+          >
+            תקין
+          </button>
+          <button
+            disabled={readOnly}
+            onClick={() =>
+              save({ dimensionsStatus: row.dimensionsStatus === "NOT_OK" ? null : "NOT_OK" })
+            }
+            className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
+              row.dimensionsStatus === "NOT_OK" ? "bg-red-600 text-white" : "bg-zinc-100 text-zinc-700"
+            }`}
+          >
+            לא תקין
+          </button>
+        </div>
+      </div>
       <div className="grid grid-cols-3 gap-2">
         {(
           [
-            ["length", "אורך"],
-            ["width", "רוחב"],
-            ["thickness", "עובי"],
+            ["length", "אורך (מ״מ)"],
+            ["width", "רוחב (מ״מ)"],
+            ["thickness", "עובי (מ״מ)"],
           ] as const
         ).map(([key, label]) => (
           <label key={key} className="flex flex-col gap-1 text-xs text-zinc-500">

@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { formatDayString, weekdayHe } from "@/lib/israelTime";
 import { InspectionProducts } from "./InspectionProducts";
+import { GeneralDetailsCard, PhotosCard, RemarksCard } from "./InspectionExtras";
 
 export default async function SubcontractorInspectionPage({
   params,
@@ -16,6 +17,7 @@ export default async function SubcontractorInspectionPage({
     include: {
       subcontractor: true,
       products: { orderBy: { position: "asc" } },
+      photos: { orderBy: { order: "asc" } },
     },
   });
   if (!inspection) notFound();
@@ -26,9 +28,9 @@ export default async function SubcontractorInspectionPage({
         חזרה לבדיקות קבלני משנה
       </Link>
       <div>
-        <h1 className="text-xl font-bold text-brand">{inspection.subcontractor.name}</h1>
+        <h1 className="text-xl font-bold text-brand">דו״ח בדיקת קבלן משנה</h1>
         <p className="text-sm text-zinc-500">
-          {weekdayHe(inspection.date)}, {formatDayString(inspection.date)}
+          {inspection.subcontractor.name} · {weekdayHe(inspection.date)}, {formatDayString(inspection.date)}
         </p>
       </div>
 
@@ -39,6 +41,18 @@ export default async function SubcontractorInspectionPage({
         הורדת הבדיקה כ-PDF
       </a>
 
+      <GeneralDetailsCard
+        inspectionId={inspection.id}
+        readOnly={inspection.status === "FINISHED"}
+        details={{
+          productDescription: inspection.productDescription,
+          itemCode: inspection.itemCode,
+          inspectorName: inspection.inspectorName,
+          generalText: inspection.generalText,
+          remarks: inspection.remarks,
+        }}
+      />
+
       <InspectionProducts
         inspectionId={inspection.id}
         finished={inspection.status === "FINISHED"}
@@ -48,9 +62,21 @@ export default async function SubcontractorInspectionPage({
           length: p.length,
           width: p.width,
           thickness: p.thickness,
+          dimensionsStatus: p.dimensionsStatus as "OK" | "NOT_OK" | null,
           visual: p.visual as "OK" | "ISSUE" | null,
           visualNote: p.visualNote,
         }))}
+      />
+
+      <RemarksCard
+        inspectionId={inspection.id}
+        readOnly={inspection.status === "FINISHED"}
+        remarks={inspection.remarks}
+      />
+      <PhotosCard
+        inspectionId={inspection.id}
+        readOnly={inspection.status === "FINISHED"}
+        photos={inspection.photos.map((p) => ({ id: p.id, url: p.url, note: p.note }))}
       />
     </div>
   );

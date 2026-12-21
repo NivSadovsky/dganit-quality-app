@@ -11,3 +11,4 @@ export const PRODUCTION_CHECKS = [
 ] as const;
 
 export const MAX_SUBCONTRACTOR_PRODUCTS = 20;
+export const MAX_SUBCONTRACTOR_PHOTOS = 10;

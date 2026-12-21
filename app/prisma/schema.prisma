@@ -330,7 +330,16 @@ model SubcontractorInspection {
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id])
 
+  // General details, filled in by hand (the inspector name starts as whoever
+  // opened the inspection).
+  productDescription String?
+  itemCode           String?
+  inspectorName      String?
+  generalText        String? // free text, "כללי"
+  remarks            String? // free text at the end of the report, "הערות"
+
   products SubcontractorProduct[]
+  photos   SubcontractorPhoto[]
 }
 
 model SubcontractorProduct {
@@ -339,10 +348,11 @@ model SubcontractorProduct {
 
   name String @default("") // free text
 
-  // Free text, as for production checks
-  length    String?
-  width     String?
-  thickness String?
+  // Free text, in millimetres, plus an OK / NOT_OK verdict on the measurements
+  length           String?
+  width            String?
+  thickness        String?
+  dimensionsStatus String?
 
   // Visual check: pressed "תקין" (OK), or described an issue (ISSUE + note).
   visual     String?
@@ -352,4 +362,16 @@ model SubcontractorProduct {
   inspection   SubcontractorInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
 
   @@unique([inspectionId, position])
+}
+
+model SubcontractorPhoto {
+  id    String  @id @default(cuid())
+  order Int
+  url   String // relative path under the storage root
+  note  String?
+
+  createdAt DateTime @default(now())
+
+  inspectionId String
+  inspection   SubcontractorInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
 }
