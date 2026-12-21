@@ -31,6 +31,15 @@ export default async function ProductionDayPage({ params }: PageProps<"/producti
 
       {isToday && <OpenRoundButton nextNumber={day.rounds.length + 1} />}
 
+      {day.rounds.length > 0 && (
+        <a
+          href={`/export/production-day/${day.id}`}
+          className="block rounded-xl bg-white px-4 py-3 text-center text-sm font-semibold text-brand ring-1 ring-brand"
+        >
+          הורדת הדף כ-PDF
+        </a>
+      )}
+
       <div className="flex flex-col gap-2">
         {day.rounds.map((round) => {
           const active = round.checks.filter((c) => !c.inactive);

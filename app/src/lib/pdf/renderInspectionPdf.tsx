@@ -167,7 +167,7 @@ const CHECK_SECTIONS: CheckSection[] = ["PACKAGING", "VISUAL", "PRODUCT"];
 // "שניבX80" instead of staying put) — insert a space at each such boundary.
 // Confirmed via isolated render tests; not needed for the on-screen HTML
 // (the browser's own bidi implementation handles the ungapped form fine).
-function pdfSafe(text: string | null | undefined): string {
+export function pdfSafe(text: string | null | undefined): string {
   if (!text) return "";
   return text
     .replace(/([֐-׿])([A-Za-z0-9])/g, "$1 $2")
