@@ -27,7 +27,7 @@ export default async function SubcontractorInspectionPage({
       <BackLink href="/subcontractors">חזרה לבדיקות קבלני משנה</BackLink>
       <div>
         <h1 className="text-2xl font-bold text-brand">דו״ח בדיקת קבלן משנה</h1>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-slate-500">
           {inspection.subcontractor.name} · {weekdayHe(inspection.date)},{" "}
           <span className="tabular">{formatDayString(inspection.date)}</span>
         </p>

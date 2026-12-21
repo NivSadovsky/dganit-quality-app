@@ -25,7 +25,7 @@ export default async function ProductionDayPage({ params }: PageProps<"/producti
       <BackLink href="/production">חזרה לבדיקות ייצור</BackLink>
       <div>
         <h1 className="tabular text-2xl font-bold text-brand">{formatDayString(day.date)}</h1>
-        <p className="text-sm text-zinc-500">{weekdayHe(day.date)}</p>
+        <p className="text-sm text-slate-500">{weekdayHe(day.date)}</p>
       </div>
 
       {isToday && <OpenRoundButton nextNumber={day.rounds.length + 1} />}
@@ -56,18 +56,18 @@ export default async function ProductionDayPage({ params }: PageProps<"/producti
               key={round.id}
               href={`/production/${day.id}/${round.id}`}
               className={`flex items-center gap-3 rounded-2xl p-4 shadow-sm ring-1 transition-shadow hover:shadow-md ${
-                problems > 0 ? "bg-red-50 ring-red-200" : "bg-white ring-zinc-200"
+                problems > 0 ? "bg-red-50 ring-red-200" : "bg-white ring-slate-200"
               }`}
             >
               <div className="min-w-0 flex-1">
                 <p className="text-base font-semibold">בדיקה {round.number}</p>
-                <p className="tabular text-sm text-zinc-500">
+                <p className="tabular text-sm text-slate-500">
                   {first ? `החל מ-${formatIsraelTime(first)} · ` : ""}
                   {done}/{active.length} מכונות נבדקו
                 </p>
               </div>
               {problems > 0 && <Pill tone="bad">{problems} עם בעיה</Pill>}
-              <ChevronIcon className="size-5 shrink-0 text-zinc-400" />
+              <ChevronIcon className="size-5 shrink-0 text-slate-400" />
             </Link>
           );
         })}

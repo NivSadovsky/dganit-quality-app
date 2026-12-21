@@ -17,7 +17,7 @@ export function LoginForm() {
         autoComplete="current-password"
         autoFocus
         placeholder="000000000"
-        className="w-full rounded-xl border border-zinc-300 px-4 py-3 text-center text-2xl tracking-[0.3em] focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
+        className="w-full rounded-xl border border-slate-300 px-4 py-3 text-center text-2xl tracking-[0.3em] focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/20"
       />
       {state?.error && (
         <p className="text-center text-sm text-red-600">{state.error}</p>

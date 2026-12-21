@@ -37,9 +37,9 @@ export default async function InspectionItemPage({
         <Link href={`/orders/${orderItem.purchaseOrderId}`} className="text-sm text-brand underline">
           חזרה לרשימת הפריטים
         </Link>
-        <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-zinc-200">
+        <div className="rounded-2xl bg-white p-6 text-center shadow-sm ring-1 ring-slate-200">
           <p className="text-lg font-bold text-brand">בדיקה #{inspection.serialNumber} נסגרה</p>
-          <p className="mt-1 text-sm text-zinc-500">{inspection.productDescription}</p>
+          <p className="mt-1 text-sm text-slate-500">{inspection.productDescription}</p>
           {inspection.pdfUrl && (
             <a
               href={fileUrl(
@@ -52,7 +52,7 @@ export default async function InspectionItemPage({
               הורדת דוח PDF
             </a>
           )}
-          <div className="mt-4 flex flex-col items-center gap-2 border-t border-zinc-100 pt-4">
+          <div className="mt-4 flex flex-col items-center gap-2 border-t border-slate-100 pt-4">
             {inspection.pdfUrlEn && (
               <a
                 href={fileUrl(
@@ -67,7 +67,7 @@ export default async function InspectionItemPage({
             )}
             <Link
               href={`/orders/${orderItem.purchaseOrderId}/items/${itemId}/translate`}
-              className="text-sm text-zinc-500 underline"
+              className="text-sm text-slate-500 underline"
             >
               {inspection.pdfUrlEn ? "עריכת תרגום / יצירה מחדש" : "תרגום לאנגלית"}
             </Link>

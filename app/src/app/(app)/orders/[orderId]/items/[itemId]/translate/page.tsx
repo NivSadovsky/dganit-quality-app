@@ -23,7 +23,7 @@ export default async function TranslatePage({
       </Link>
       <div>
         <h1 className="text-lg font-bold text-brand">תרגום לאנגלית — בדיקה #{inspection.serialNumber}</h1>
-        <p className="mt-1 text-sm text-zinc-500">
+        <p className="mt-1 text-sm text-slate-500">
           יש להשלים תרגום לכל שורה עם תוכן. שדות ריקים יישארו ריקים גם באנגלית.
         </p>
       </div>

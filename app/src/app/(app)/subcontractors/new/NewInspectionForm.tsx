@@ -38,7 +38,7 @@ export function NewInspectionForm({
       className="card flex flex-col gap-5"
     >
       <label className="flex flex-col gap-1.5 text-sm">
-        <span className="font-medium text-zinc-600">תאריך הבדיקה</span>
+        <span className="font-medium text-slate-600">תאריך הבדיקה</span>
         <input
           type="date"
           name="date"
@@ -49,7 +49,7 @@ export function NewInspectionForm({
       </label>
 
       <div className="flex flex-col gap-2 text-sm">
-        <span className="font-medium text-zinc-600">קבלן</span>
+        <span className="font-medium text-slate-600">קבלן</span>
         <div className="flex flex-wrap gap-2">
           {subcontractors.map((s) => (
             <button
@@ -58,7 +58,7 @@ export function NewInspectionForm({
               onClick={() => setSelected(s)}
               aria-pressed={selected === s}
               className={`min-h-11 rounded-xl px-4 font-semibold transition-colors ${
-                selected === s ? "bg-brand text-white" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                selected === s ? "bg-brand text-white" : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
               {s}
@@ -69,7 +69,7 @@ export function NewInspectionForm({
             onClick={() => setSelected(ADD_NEW)}
             aria-pressed={adding}
             className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 font-semibold transition-colors ${
-              adding ? "bg-brand text-white" : "bg-brand-tint text-brand hover:bg-zinc-200"
+              adding ? "bg-brand text-white" : "bg-brand-tint text-brand hover:bg-slate-200"
             }`}
           >
             <PlusIcon className="size-4" />

@@ -23,10 +23,10 @@ export function CloseInspectionButton({
   };
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 border-t border-zinc-200 bg-white p-3">
+    <div className="fixed bottom-0 left-0 right-0 border-t border-slate-200 bg-white p-3">
       <div className="mx-auto flex max-w-2xl flex-col gap-2">
         {confirming && (
-          <div className="text-center text-sm text-zinc-600">
+          <div className="text-center text-sm text-slate-600">
             {uncheckedCount > 0 && (
               <p className="mb-1 font-medium text-amber-700">
                 לא כל השורות מולאו ({uncheckedCount} ללא סימון תקין/לא תקין) — האם את/ה בטוח/ה?
@@ -40,7 +40,7 @@ export function CloseInspectionButton({
             <button
               disabled={pending}
               onClick={() => setConfirming(false)}
-              className="rounded-xl bg-zinc-100 px-4 py-3 font-semibold text-zinc-700 disabled:opacity-60"
+              className="rounded-xl bg-slate-100 px-4 py-3 font-semibold text-slate-700 disabled:opacity-60"
             >
               ביטול
             </button>

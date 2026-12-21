@@ -29,34 +29,34 @@ export function GeneralDetailsCard({ inspection }: { inspection: InspectionFull 
   };
 
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <h2 className="mb-3 font-bold text-brand">פרטים כלליים</h2>
       <form ref={formRef} onBlur={save} className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {FIELDS.map((f) => (
           <label key={f.name} className="flex flex-col gap-1 text-sm">
-            <span className="text-zinc-500">{f.label}</span>
+            <span className="text-slate-500">{f.label}</span>
             <input
               name={f.name}
               defaultValue={(inspection[f.name] as string) ?? ""}
-              className="rounded-lg border border-zinc-300 px-3 py-2"
+              className="rounded-lg border border-slate-300 px-3 py-2"
             />
           </label>
         ))}
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-zinc-500">תאריך בדיקה</span>
+          <span className="text-slate-500">תאריך בדיקה</span>
           <input
             name="inspectionDate"
             type="date"
             defaultValue={toDateInputValue(inspection.inspectionDate)}
-            className="rounded-lg border border-zinc-300 px-3 py-2"
+            className="rounded-lg border border-slate-300 px-3 py-2"
           />
         </label>
         <label className="flex flex-col gap-1 text-sm">
-          <span className="text-zinc-500">שם הבודק/ת</span>
+          <span className="text-slate-500">שם הבודק/ת</span>
           <input
             disabled
             value={inspection.inspector.name}
-            className="rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 text-zinc-500"
+            className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-slate-500"
           />
         </label>
       </form>

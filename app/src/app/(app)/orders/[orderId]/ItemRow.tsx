@@ -54,7 +54,7 @@ export function ItemRow({
           <button
             disabled={pending}
             onClick={() => setConfirmingDelete(false)}
-            className="rounded-lg bg-zinc-100 px-3 py-2 text-sm"
+            className="rounded-lg bg-slate-100 px-3 py-2 text-sm"
           >
             ביטול
           </button>
@@ -70,7 +70,7 @@ export function ItemRow({
           ? "bg-white ring-amber-300"
           : tone
             ? TONE_CLASSES[tone]
-            : "bg-white ring-zinc-200"
+            : "bg-white ring-slate-200"
       }`}
     >
       {editing ? (
@@ -92,14 +92,14 @@ export function ItemRow({
             name="itemCode"
             defaultValue={item.itemCode ?? ""}
             placeholder="קוד פריט"
-            className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
           <input
             name="description"
             defaultValue={item.description}
             placeholder="תיאור"
             required
-            className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
           <input
             name="quantity"
@@ -107,7 +107,7 @@ export function ItemRow({
             defaultValue={item.quantity}
             placeholder="כמות"
             required
-            className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
           />
           <div className="flex gap-2">
             <button
@@ -120,7 +120,7 @@ export function ItemRow({
               <button
                 type="button"
                 onClick={() => setEditing(false)}
-                className="rounded-lg bg-zinc-100 px-3 py-2 text-sm"
+                className="rounded-lg bg-slate-100 px-3 py-2 text-sm"
               >
                 ביטול
               </button>
@@ -132,7 +132,7 @@ export function ItemRow({
           <div className="flex items-start justify-between gap-2">
             <div className="min-w-0">
               <p className="font-medium leading-snug">{item.description}</p>
-              <p className="mt-0.5 text-xs text-zinc-500">
+              <p className="mt-0.5 text-xs text-slate-500">
                 {item.itemCode ?? "ללא קוד פריט"} · כמות: {item.quantity}
               </p>
             </div>
@@ -155,7 +155,7 @@ export function ItemRow({
               className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition disabled:opacity-50 ${
                 item.decision === "INSPECT"
                   ? "bg-brand text-white"
-                  : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
               לבדוק
@@ -165,8 +165,8 @@ export function ItemRow({
               onClick={() => decide("SKIP")}
               className={`flex-1 rounded-lg px-3 py-2 text-sm font-medium transition disabled:opacity-50 ${
                 item.decision === "SKIP"
-                  ? "bg-zinc-700 text-white"
-                  : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
+                  ? "bg-slate-700 text-white"
+                  : "bg-slate-100 text-slate-700 hover:bg-slate-200"
               }`}
             >
               לא לבדוק

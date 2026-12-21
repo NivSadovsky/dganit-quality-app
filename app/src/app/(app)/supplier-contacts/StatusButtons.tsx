@@ -21,7 +21,7 @@ export function StatusButtons({
         <button
           disabled={pending}
           onClick={() => set("CONTACTED")}
-          className="min-h-11 rounded-xl bg-amber-400 px-4 text-sm font-semibold text-zinc-900 transition-colors hover:bg-amber-300 disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-amber-400 px-4 text-sm font-semibold text-slate-900 transition-colors hover:bg-amber-300 disabled:opacity-60"
         >
           נעשתה פנייה לספק
         </button>
@@ -38,7 +38,7 @@ export function StatusButtons({
           <button
             disabled={pending}
             onClick={() => set("NEEDED")}
-            className="min-h-11 rounded-xl bg-white px-4 text-sm font-medium text-zinc-700 ring-1 ring-zinc-300 transition-colors hover:bg-zinc-50 disabled:opacity-60"
+            className="min-h-11 rounded-xl bg-white px-4 text-sm font-medium text-slate-700 ring-1 ring-slate-300 transition-colors hover:bg-slate-50 disabled:opacity-60"
           >
             חזרה ל&quot;נדרשת פנייה&quot;
           </button>
@@ -48,7 +48,7 @@ export function StatusButtons({
         <button
           disabled={pending}
           onClick={() => set("NEEDED")}
-          className="min-h-11 rounded-xl bg-white px-4 text-sm font-medium text-zinc-700 ring-1 ring-zinc-300 transition-colors hover:bg-zinc-50 disabled:opacity-60"
+          className="min-h-11 rounded-xl bg-white px-4 text-sm font-medium text-slate-700 ring-1 ring-slate-300 transition-colors hover:bg-slate-50 disabled:opacity-60"
         >
           פתיחה מחדש
         </button>

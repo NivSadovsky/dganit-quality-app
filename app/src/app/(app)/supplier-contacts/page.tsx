@@ -50,7 +50,7 @@ export default async function SupplierContactsPage() {
       <h1 className="text-2xl font-bold text-brand">פניות לספקים</h1>
 
       {orders.length === 0 && (
-        <p className="card p-6 text-center text-sm text-zinc-500">
+        <p className="card p-6 text-center text-sm text-slate-500">
           אין כרגע הזמנות שסומנו לפנייה לספק.
         </p>
       )}
@@ -75,7 +75,7 @@ export default async function SupplierContactsPage() {
                   הזמנה {order.orderNumber}
                 </Link>
                 {order.containerNumber && (
-                  <p className="text-sm text-zinc-500">
+                  <p className="text-sm text-slate-500">
                     מכולה: <bdi className="tabular">{order.containerNumber}</bdi>
                   </p>
                 )}
@@ -90,20 +90,20 @@ export default async function SupplierContactsPage() {
                   <div key={inspection.id} className="rounded-xl bg-white/80 p-3 ring-1 ring-black/5">
                     <Link
                       href={`/orders/${order.id}/items/${item.id}`}
-                      className="font-semibold text-zinc-900 hover:text-brand hover:underline"
+                      className="font-semibold text-slate-900 hover:text-brand hover:underline"
                     >
                       {inspection.productDescription}
                     </Link>
-                    <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-zinc-500">
+                    <p className="mt-0.5 flex flex-wrap gap-x-2 text-xs text-slate-500">
                       <bdi className="tabular">
                         {inspection.itemCodeSadovsky ?? item.itemCode ?? "ללא קוד פריט"}
                       </bdi>
                       {inspection.supplierName && <span>ספק: {inspection.supplierName}</span>}
                     </p>
                     {findings.length === 0 ? (
-                      <p className="mt-1.5 text-sm text-zinc-500">סומן ידנית, ללא ממצאים רשומים</p>
+                      <p className="mt-1.5 text-sm text-slate-500">סומן ידנית, ללא ממצאים רשומים</p>
                     ) : (
-                      <ul className="mt-1.5 list-inside list-disc text-sm text-zinc-800">
+                      <ul className="mt-1.5 list-inside list-disc text-sm text-slate-800">
                         {findings.map((f) => (
                           <li key={f.id}>
                             {f.text} ({SEVERITY_LABELS_HE[f.severity as Severity]})

@@ -77,9 +77,9 @@ export type Tone = "bad" | "warn" | "ok" | "neutral";
 
 const PILL: Record<Tone, string> = {
   bad: "bg-red-600 text-white",
-  warn: "bg-amber-400 text-zinc-900",
+  warn: "bg-amber-400 text-slate-900",
   ok: "bg-green-600 text-white",
-  neutral: "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200",
+  neutral: "bg-slate-100 text-slate-600 ring-1 ring-slate-200",
 };
 
 // A short status tag. The label always says what the colour means.
@@ -119,7 +119,7 @@ export function OkNotOk({
         aria-pressed={value === "OK"}
         onClick={() => onChange("OK")}
         className={`${base} ${
-          value === "OK" ? "bg-green-600 text-white" : "bg-zinc-100 text-zinc-700 enabled:hover:bg-zinc-200"
+          value === "OK" ? "bg-green-600 text-white" : "bg-slate-100 text-slate-700 enabled:hover:bg-slate-200"
         }`}
       >
         {okLabel}
@@ -130,7 +130,7 @@ export function OkNotOk({
         aria-pressed={value === "NOT_OK"}
         onClick={() => onChange("NOT_OK")}
         className={`${base} ${
-          value === "NOT_OK" ? "bg-red-600 text-white" : "bg-zinc-100 text-zinc-700 enabled:hover:bg-zinc-200"
+          value === "NOT_OK" ? "bg-red-600 text-white" : "bg-slate-100 text-slate-700 enabled:hover:bg-slate-200"
         }`}
       >
         {notOkLabel}
@@ -150,7 +150,7 @@ export function Switch({
   label: string;
 }) {
   return (
-    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-zinc-700">
+    <label className="flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium text-slate-700">
       {label}
       <input
         type="checkbox"
@@ -161,7 +161,7 @@ export function Switch({
       />
       <span
         aria-hidden
-        className="relative h-6 w-11 shrink-0 rounded-full bg-zinc-300 transition-colors after:absolute after:right-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:bg-brand peer-checked:after:-translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand"
+        className="relative h-6 w-11 shrink-0 rounded-full bg-slate-300 transition-colors after:absolute after:right-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:bg-brand peer-checked:after:-translate-x-5 peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand"
       />
     </label>
   );

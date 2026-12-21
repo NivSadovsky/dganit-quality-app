@@ -49,7 +49,7 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 12,
-    borderBottom: "2pt solid #0b2f6b",
+    borderBottom: "2pt solid #1a2f5e",
     paddingBottom: 8,
   },
   // react-pdf (as of 4.5) does NOT mirror flexDirection under direction:
@@ -64,19 +64,19 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     alignItems: "center",
     marginBottom: 12,
-    borderBottom: "2pt solid #0b2f6b",
+    borderBottom: "2pt solid #1a2f5e",
     paddingBottom: 8,
   },
   logo: { width: 110, height: 35 },
-  topBand: { position: "absolute", top: 0, left: 0, right: 0, height: 7, backgroundColor: "#0b2f6b" },
-  title: { fontSize: 18, fontWeight: "bold", color: "#0b2f6b" },
+  topBand: { position: "absolute", top: 0, left: 0, right: 0, height: 7, backgroundColor: "#1a2f5e" },
+  title: { fontSize: 18, fontWeight: "bold", color: "#1a2f5e" },
   meta: { fontSize: 9.5, color: "#5b6477", textAlign: "right", marginTop: 2 },
   metaEn: { fontSize: 9.5, color: "#5b6477", textAlign: "left", marginTop: 2 },
   sectionTitle: {
     fontSize: 11,
     fontWeight: "bold",
-    color: "#0b2f6b",
-    backgroundColor: "#eef2fb",
+    color: "#1a2f5e",
+    backgroundColor: "#f0f4fb",
     padding: 5,
     marginTop: 12,
     marginBottom: 4,
@@ -85,8 +85,8 @@ const styles = StyleSheet.create({
   sectionTitleEn: {
     fontSize: 11,
     fontWeight: "bold",
-    color: "#0b2f6b",
-    backgroundColor: "#eef2fb",
+    color: "#1a2f5e",
+    backgroundColor: "#f0f4fb",
     padding: 5,
     marginTop: 12,
     marginBottom: 4,
@@ -108,7 +108,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#e6ecf8",
     padding: 4,
     fontWeight: "bold",
-    color: "#0b2f6b",
+    color: "#1a2f5e",
     textAlign: "right",
   },
   thEn: {
@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#e6ecf8",
     padding: 4,
     fontWeight: "bold",
-    color: "#0b2f6b",
+    color: "#1a2f5e",
     textAlign: "left",
   },
   tdOk: { backgroundColor: "#e8f5e9", textAlign: "center", fontWeight: "bold", color: "#2e7d32" },
@@ -311,7 +311,7 @@ export function SignatureBlock() {
       <Svg width={120} height={31} viewBox="0 0 140 36">
         <Path
           d="M6,26 C14,6 20,32 28,16 C34,4 40,30 48,14 C54,4 58,26 66,18 C72,12 76,24 84,14 C90,6 94,22 102,16 C108,12 112,20 120,10 C124,6 128,14 134,8"
-          stroke="#1a2a5e"
+          stroke="#1a2f5e"
           strokeWidth={1.4}
           fill="none"
         />

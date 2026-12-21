@@ -30,12 +30,12 @@ export function PhotoGallery({
   };
 
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <h2 className="mb-3 font-bold text-brand">תמונות</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {photos.map((photo) => (
           <div key={photo.id} className="flex flex-col gap-1">
-            <div className="relative overflow-hidden rounded-xl bg-zinc-100">
+            <div className="relative overflow-hidden rounded-xl bg-slate-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={fileUrl(photo.url)} alt="" className="aspect-square w-full object-cover" />
               {photo.isPrimary && (
@@ -50,12 +50,12 @@ export function PhotoGallery({
               onBlur={(e) =>
                 startTransition(() => updatePhotoNote(photo.id, e.target.value))
               }
-              className="rounded-lg border border-zinc-200 px-2 py-1 text-xs"
+              className="rounded-lg border border-slate-200 px-2 py-1 text-xs"
             />
             <button
               disabled={pending}
               onClick={() => startTransition(() => deletePhoto(photo.id))}
-              className="text-xs text-zinc-400 underline"
+              className="text-xs text-slate-500 underline"
             >
               מחיקה
             </button>
@@ -63,7 +63,7 @@ export function PhotoGallery({
         ))}
 
         {photos.length < MAX_PHOTOS && (
-          <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-zinc-300 text-zinc-400 hover:border-brand hover:text-brand">
+          <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-slate-300 text-slate-500 hover:border-brand hover:text-brand">
             <span className="text-2xl">{uploading ? "…" : "+"}</span>
             <span className="text-xs">
               {photos.length === 0 ? "צילום ראשי" : "הוספת תמונה"}
@@ -81,7 +81,7 @@ export function PhotoGallery({
         )}
       </div>
       {photos.length >= MAX_PHOTOS && (
-        <p className="mt-2 text-center text-xs text-zinc-400">
+        <p className="mt-2 text-center text-xs text-slate-500">
           הגעתם למספר המרבי של {MAX_PHOTOS} תמונות
         </p>
       )}

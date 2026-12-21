@@ -66,7 +66,7 @@ export function GeneralDetailsCard({
     <div className="card">
       <h2 className="mb-3 text-base font-bold text-brand">פרטים כלליים</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-zinc-500 sm:col-span-2">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-500 sm:col-span-2">
           תיאור המוצר
           <input
             value={description.value}
@@ -76,7 +76,7 @@ export function GeneralDetailsCard({
             className={input}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-zinc-500">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-500">
           קוד פריט
           <input
             value={code.value}
@@ -86,7 +86,7 @@ export function GeneralDetailsCard({
             className={input}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-zinc-500">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-500">
           שם הבודק/ת
           <input
             value={inspector.value}
@@ -96,7 +96,7 @@ export function GeneralDetailsCard({
             className={input}
           />
         </label>
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-zinc-500 sm:col-span-2">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-500 sm:col-span-2">
           כללי
           <textarea
             rows={3}
@@ -183,7 +183,7 @@ export function PhotosCard({
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {photos.map((photo) => (
           <div key={photo.id} className="flex flex-col gap-1">
-            <div className="overflow-hidden rounded-xl bg-zinc-100">
+            <div className="overflow-hidden rounded-xl bg-slate-100">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={fileUrl(photo.url)} alt="" className="aspect-square w-full object-cover" />
             </div>
@@ -206,7 +206,7 @@ export function PhotosCard({
                     router.refresh();
                   })
                 }
-                className="min-h-9 text-sm text-zinc-500 underline underline-offset-2 hover:text-red-600"
+                className="min-h-9 text-sm text-slate-500 underline underline-offset-2 hover:text-red-600"
               >
                 מחיקה
               </button>
@@ -215,7 +215,7 @@ export function PhotosCard({
         ))}
 
         {!readOnly && photos.length < MAX_SUBCONTRACTOR_PHOTOS && (
-          <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-brand hover:bg-brand-tint hover:text-brand">
+          <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300 bg-white text-slate-500 transition-colors hover:border-brand hover:bg-brand-tint hover:text-brand">
             {uploading ? <span className="text-2xl leading-none">…</span> : <PlusIcon className="size-7" />}
             <span className="text-sm font-medium">הוספת תמונה</span>
             <input
@@ -230,7 +230,7 @@ export function PhotosCard({
         )}
       </div>
       {photos.length >= MAX_SUBCONTRACTOR_PHOTOS && (
-        <p className="mt-2 text-center text-xs text-zinc-400">
+        <p className="mt-2 text-center text-xs text-slate-500">
           הגעתם למספר המרבי של {MAX_SUBCONTRACTOR_PHOTOS} תמונות
         </p>
       )}

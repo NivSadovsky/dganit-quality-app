@@ -21,7 +21,7 @@ export function RegenerateReportButton({ inspectionId }: { inspectionId: string 
             setDone(true);
           });
         }}
-        className="text-sm text-zinc-500 underline disabled:opacity-60"
+        className="text-sm text-slate-500 underline disabled:opacity-60"
       >
         {pending ? "מייצר מחדש..." : "יצירת הדוח מחדש"}
       </button>

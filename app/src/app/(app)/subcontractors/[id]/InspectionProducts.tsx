@@ -85,9 +85,9 @@ export function InspectionProducts({
       )}
 
       {!finished && (
-        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-zinc-200 bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
+        <div className="fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-2">
           <div className="mx-auto flex max-w-2xl flex-col gap-1.5">
-            <p className="tabular text-center text-xs text-zinc-500">
+            <p className="tabular text-center text-xs text-slate-500">
               {products.length} מתוך {MAX_SUBCONTRACTOR_PRODUCTS} מוצרים
             </p>
             <div className="flex gap-2">
@@ -95,7 +95,7 @@ export function InspectionProducts({
                 <button
                   disabled={pending}
                   onClick={() => run(() => addSubcontractorProduct(inspectionId))}
-                  className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-tint px-4 font-semibold text-brand transition-colors hover:bg-zinc-200 disabled:opacity-60"
+                  className="inline-flex min-h-12 flex-1 items-center justify-center gap-1.5 rounded-xl bg-brand-tint px-4 font-semibold text-brand transition-colors hover:bg-slate-200 disabled:opacity-60"
                 >
                   <PlusIcon className="size-4" />
                   הוספת מוצר
@@ -161,7 +161,7 @@ function ProductCard({
     ? "bg-red-50 ring-red-200"
     : allOk
       ? "bg-green-50 ring-green-200"
-      : "bg-white ring-zinc-200";
+      : "bg-white ring-slate-200";
 
   return (
     <section aria-label={`מוצר ${number}`} className={`rounded-2xl p-4 shadow-sm ring-1 ${tone}`}>
@@ -172,7 +172,7 @@ function ProductCard({
         {canDelete && (
           <button
             onClick={onDelete}
-            className="ms-auto min-h-9 rounded-lg px-2 text-sm text-zinc-500 underline underline-offset-2 hover:text-red-600"
+            className="ms-auto min-h-9 rounded-lg px-2 text-sm text-slate-500 underline underline-offset-2 hover:text-red-600"
           >
             מחיקה
           </button>
@@ -191,7 +191,7 @@ function ProductCard({
 
       <div className="mt-4 rounded-xl bg-white/70 p-3 ring-1 ring-black/5">
         <div className="flex items-center justify-between gap-2">
-          <p className="text-sm font-semibold text-zinc-800">מידות</p>
+          <p className="text-sm font-semibold text-slate-800">מידות</p>
           <OkNotOk
             value={row.dimensionsStatus}
             disabled={readOnly}
@@ -206,7 +206,7 @@ function ProductCard({
               ["thickness", "עובי (מ״מ)"],
             ] as const
           ).map(([key, label]) => (
-            <label key={key} className="flex flex-col gap-1 text-xs font-medium text-zinc-500">
+            <label key={key} className="flex flex-col gap-1 text-xs font-medium text-slate-500">
               {label}
               <input
                 value={row[key] ?? ""}
@@ -222,7 +222,7 @@ function ProductCard({
 
       <div className="mt-2 rounded-xl bg-white/70 px-3 py-2 ring-1 ring-black/5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-sm font-semibold text-zinc-800">בדיקה ויזואלית</span>
+          <span className="text-sm font-semibold text-slate-800">בדיקה ויזואלית</span>
           <OkNotOk
             value={row.visual === "ISSUE" ? "NOT_OK" : row.visual}
             disabled={readOnly}

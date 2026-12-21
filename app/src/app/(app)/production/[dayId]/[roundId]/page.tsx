@@ -52,7 +52,7 @@ export default async function RoundPage({
       <BackLink href={`/production/${dayId}`}>חזרה ליום {formatDayString(round.day.date)}</BackLink>
       <div>
         <h1 className="text-2xl font-bold text-brand">בדיקה {round.number}</h1>
-        <p className="text-sm text-zinc-500">
+        <p className="text-sm text-slate-500">
           {weekdayHe(round.day.date)}, <span className="tabular">{formatDayString(round.day.date)}</span> ·
           נפתחה על ידי {round.createdBy.name}
         </p>

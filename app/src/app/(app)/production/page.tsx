@@ -20,7 +20,7 @@ export default async function ProductionPage() {
       <h1 className="text-2xl font-bold text-brand">בדיקות ייצור</h1>
 
       <div className="card">
-        <p className="mb-3 text-sm text-zinc-500">
+        <p className="mb-3 text-sm text-slate-500">
           היום, {weekdayHe(today)} <span className="tabular">{formatDayString(today)}</span>
           {todayRecord ? ` · ${todayRecord.rounds.length} בדיקות עד כה` : ""}
         </p>
@@ -36,7 +36,7 @@ export default async function ProductionPage() {
       </div>
 
       {days.length === 0 && (
-        <p className="card p-6 text-center text-sm text-zinc-500">עדיין לא בוצעו בדיקות ייצור.</p>
+        <p className="card p-6 text-center text-sm text-slate-500">עדיין לא בוצעו בדיקות ייצור.</p>
       )}
 
       <div className="flex flex-col gap-2">
@@ -48,11 +48,11 @@ export default async function ProductionPage() {
           >
             <div className="min-w-0 flex-1">
               <p className="tabular text-base font-semibold">{formatDayString(day.date)}</p>
-              <p className="text-sm text-zinc-500">
+              <p className="text-sm text-slate-500">
                 {weekdayHe(day.date)} · {day.rounds.length} בדיקות
               </p>
             </div>
-            <ChevronIcon className="size-5 shrink-0 text-zinc-400" />
+            <ChevronIcon className="size-5 shrink-0 text-slate-400" />
           </Link>
         ))}
       </div>

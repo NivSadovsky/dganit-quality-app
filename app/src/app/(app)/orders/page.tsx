@@ -71,7 +71,7 @@ export default async function OrdersPage() {
       </div>
 
       {orders.length === 0 ? (
-        <p className="card p-6 text-center text-sm text-zinc-500">
+        <p className="card p-6 text-center text-sm text-slate-500">
           אין עדיין הזמנות במערכת. ניתן לייבא הזמנת רכש חדשה.
         </p>
       ) : (

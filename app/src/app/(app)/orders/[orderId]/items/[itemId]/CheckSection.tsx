@@ -15,7 +15,7 @@ export function CheckSection({
   rows: InspectionCheckItem[];
 }) {
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <h2 className="mb-3 font-bold text-brand">{title}</h2>
       <div className="flex flex-col gap-2">
         {rows.map((row) => (
@@ -36,7 +36,7 @@ function CheckRow({ row }: { row: InspectionCheckItem }) {
   };
 
   return (
-    <div className="flex flex-col gap-2 border-b border-zinc-100 pb-2 last:border-0 last:pb-0">
+    <div className="flex flex-col gap-2 border-b border-slate-100 pb-2 last:border-0 last:pb-0">
       <div className="flex items-center justify-between gap-2">
         <span className="text-sm font-medium">{row.label}</span>
         <div className="flex gap-1.5">
@@ -44,7 +44,7 @@ function CheckRow({ row }: { row: InspectionCheckItem }) {
             disabled={pending}
             onClick={() => setResult("OK")}
             className={`rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${
-              row.result === "OK" ? "bg-green-600 text-white" : "bg-zinc-100 text-zinc-700"
+              row.result === "OK" ? "bg-green-600 text-white" : "bg-slate-100 text-slate-700"
             }`}
           >
             תקין
@@ -53,7 +53,7 @@ function CheckRow({ row }: { row: InspectionCheckItem }) {
             disabled={pending}
             onClick={() => setResult("NOT_OK")}
             className={`rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${
-              row.result === "NOT_OK" ? "bg-red-600 text-white" : "bg-zinc-100 text-zinc-700"
+              row.result === "NOT_OK" ? "bg-red-600 text-white" : "bg-slate-100 text-slate-700"
             }`}
           >
             לא תקין
@@ -62,7 +62,7 @@ function CheckRow({ row }: { row: InspectionCheckItem }) {
             disabled={pending}
             onClick={() => setResult("NOT_RELEVANT")}
             className={`rounded-lg px-3 py-1.5 text-xs font-medium disabled:opacity-50 ${
-              row.result === "NOT_RELEVANT" ? "bg-zinc-500 text-white" : "bg-zinc-100 text-zinc-700"
+              row.result === "NOT_RELEVANT" ? "bg-slate-500 text-white" : "bg-slate-100 text-slate-700"
             }`}
           >
             לא רלוונטי
@@ -73,7 +73,7 @@ function CheckRow({ row }: { row: InspectionCheckItem }) {
         placeholder="הערה (אופציונלי)"
         defaultValue={row.note ?? ""}
         onBlur={(e) => startTransition(() => updateCheckItem(row.id, { note: e.target.value }))}
-        className="rounded-lg border border-zinc-200 px-3 py-1.5 text-xs"
+        className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs"
       />
     </div>
   );

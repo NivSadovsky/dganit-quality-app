@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc;
+  --background: #f0f4fb;
   --foreground: #171717;
-  --brand: #0b2f6b;
-  --brand-dark: #071d45;
+  --brand: #1a2f5e;
+  --brand-dark: #0f1f44;
   /* A very light tint of the brand blue — used for quiet surfaces (tab strip,
      active states, section bars) so the navy stays reserved for emphasis. */
-  --brand-tint: #eef2fb;
+  --brand-tint: #f0f4fb;
 }
 
 @theme inline {
@@ -16,6 +16,10 @@
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
   --color-brand-tint: var(--brand-tint);
+  /* Status solids from the Sadovsky design system: white text on them passes AA
+     (Tailwind's default green-600 gives only 3.3:1). */
+  --color-green-600: #15803d;
+  --color-red-600: #dc2626;
   --font-sans: var(--font-heebo);
 }
 
@@ -48,19 +52,19 @@ html {
 
 /* Text fields: 44px tall so they are easy to hit with a thumb. */
 @utility field {
-  @apply min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-[15px] text-zinc-900 placeholder:text-zinc-400;
+  @apply min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-[15px] text-slate-900 placeholder:text-slate-400;
   &:focus {
     @apply border-brand ring-2 ring-brand/20;
     outline: none;
   }
   &:read-only {
-    @apply bg-zinc-50 text-zinc-600;
+    @apply bg-slate-50 text-slate-600;
   }
 }
 
 /* A white content card. Tone variants only tint the surface and the hairline. */
 @utility card {
-  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200;
+  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200;
 }
 
 @utility tabular {

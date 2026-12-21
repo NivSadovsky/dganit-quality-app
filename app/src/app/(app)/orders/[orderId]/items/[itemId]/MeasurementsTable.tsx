@@ -18,7 +18,7 @@ export function MeasurementsTable({
   const columns = MEASUREMENT_COLUMNS[productType];
 
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200">
+    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
       <h2 className="mb-3 font-bold text-brand">מידות ומשקלים</h2>
       <div className="flex flex-col gap-2">
         {rows.map((row) => (
@@ -35,7 +35,7 @@ export function MeasurementsTable({
                       } as Parameters<typeof updateMeasurementRow>[1])
                     )
                   }
-                  className="rounded-lg border border-zinc-300 px-2 py-1.5 text-xs"
+                  className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
                 >
                   <option value="">צבע</option>
                   {MEASUREMENT_COLORS.map((c) => (
@@ -56,7 +56,7 @@ export function MeasurementsTable({
                       } as Parameters<typeof updateMeasurementRow>[1])
                     )
                   }
-                  className="rounded-lg border border-zinc-300 px-2 py-1.5 text-xs"
+                  className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
                 />
               ) : (
                 <NumInput
@@ -74,7 +74,7 @@ export function MeasurementsTable({
             <button
               disabled={pending}
               onClick={() => startTransition(() => deleteMeasurementRow(row.id))}
-              className="rounded-lg bg-zinc-100 px-2 py-1.5 text-xs text-zinc-500"
+              className="rounded-lg bg-slate-100 px-2 py-1.5 text-xs text-slate-500"
             >
               מחיקה
             </button>
@@ -84,7 +84,7 @@ export function MeasurementsTable({
       <button
         disabled={pending}
         onClick={() => startTransition(() => addMeasurementRow(inspectionId))}
-        className="mt-3 w-full rounded-lg bg-zinc-100 px-3 py-2 text-sm font-medium text-brand"
+        className="mt-3 w-full rounded-lg bg-slate-100 px-3 py-2 text-sm font-medium text-brand"
       >
         + הוספת שורה
       </button>
@@ -107,7 +107,7 @@ function NumInput({
       placeholder={placeholder}
       defaultValue={defaultValue ?? ""}
       onBlur={(e) => onSave(e.target.value === "" ? null : Number(e.target.value))}
-      className="rounded-lg border border-zinc-300 px-2 py-1.5 text-xs"
+      className="rounded-lg border border-slate-300 px-2 py-1.5 text-xs"
     />
   );
 }

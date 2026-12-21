@@ -12,7 +12,7 @@ export function AddItemForm({ purchaseOrderId }: { purchaseOrderId: string }) {
     return (
       <button
         onClick={() => setOpen(true)}
-        className="rounded-2xl border-2 border-dashed border-zinc-300 p-3 text-center text-sm font-medium text-zinc-500 hover:border-brand hover:text-brand"
+        className="rounded-2xl border-2 border-dashed border-slate-300 p-3 text-center text-sm font-medium text-slate-500 hover:border-brand hover:text-brand"
       >
         + הוספת פריט שחסר בהזמנה
       </button>
@@ -29,26 +29,26 @@ export function AddItemForm({ purchaseOrderId }: { purchaseOrderId: string }) {
           setOpen(false);
         })
       }
-      className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200"
+      className="flex flex-col gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200"
     >
       <p className="text-sm font-medium text-brand">הוספת פריט</p>
       <input
         name="itemCode"
         placeholder="קוד פריט (אופציונלי)"
-        className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+        className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
       />
       <input
         name="description"
         placeholder="תיאור"
         required
-        className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+        className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
       />
       <input
         name="quantity"
         type="number"
         placeholder="כמות"
         required
-        className="rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+        className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
       />
       <div className="flex gap-2">
         <button
@@ -61,7 +61,7 @@ export function AddItemForm({ purchaseOrderId }: { purchaseOrderId: string }) {
         <button
           type="button"
           onClick={() => setOpen(false)}
-          className="rounded-lg bg-zinc-100 px-3 py-2 text-sm"
+          className="rounded-lg bg-slate-100 px-3 py-2 text-sm"
         >
           ביטול
         </button>

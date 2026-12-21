@@ -16,7 +16,7 @@ export function MainNav({ openSupplierContacts }: { openSupplierContacts: number
   const pathname = usePathname();
 
   return (
-    <nav aria-label="ניווט ראשי" className="sticky top-0 z-20 border-b border-zinc-200 bg-white">
+    <nav aria-label="ניווט ראשי" className="sticky top-0 z-20 border-b border-slate-200 bg-white">
       <div className="mx-auto flex w-full max-w-4xl px-1 sm:px-2">
         {ITEMS.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
@@ -26,7 +26,7 @@ export function MainNav({ openSupplierContacts }: { openSupplierContacts: number
               href={item.href}
               aria-current={active ? "page" : undefined}
               className={`relative flex min-h-12 min-w-0 flex-1 items-center justify-center gap-1.5 px-1 text-[13px] font-semibold transition-colors sm:flex-none sm:px-5 sm:text-[15px] ${
-                active ? "text-brand" : "text-zinc-500 hover:text-brand"
+                active ? "text-brand" : "text-slate-500 hover:text-brand"
               }`}
             >
               <span className="relative">

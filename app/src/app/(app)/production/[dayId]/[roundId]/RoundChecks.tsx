@@ -137,12 +137,12 @@ function MachineCard({
   const hasProblem = states.includes("NOT_OK");
   const allOk = states.every((s) => s === "OK");
   const tone = row.inactive
-    ? "bg-zinc-100 ring-zinc-200"
+    ? "bg-slate-100 ring-slate-200"
     : hasProblem
       ? "bg-red-50 ring-red-200"
       : allOk
         ? "bg-green-50 ring-green-200"
-        : "bg-white ring-zinc-200";
+        : "bg-white ring-slate-200";
 
   const time = row.checkedAt ? formatIsraelTime(new Date(row.checkedAt)) : "";
   // A type that was selected earlier must stay selectable even if it is no
@@ -152,13 +152,13 @@ function MachineCard({
   return (
     <section aria-label={row.machineName} className={`rounded-2xl p-4 shadow-sm ring-1 ${tone}`}>
       <div className="flex items-center gap-2.5">
-        <h2 className={`text-lg font-bold ${row.inactive ? "text-zinc-500" : "text-brand"}`}>
+        <h2 className={`text-lg font-bold ${row.inactive ? "text-slate-500" : "text-brand"}`}>
           {row.machineName}
         </h2>
         {!row.inactive && hasProblem && <AlertIcon className="size-5 text-red-600" />}
         {!row.inactive && !hasProblem && allOk && <CheckCircleIcon className="size-5 text-green-600" />}
         {time && !row.inactive && (
-          <span className="tabular rounded-md bg-white px-2 py-0.5 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200">
+          <span className="tabular rounded-md bg-white px-2 py-0.5 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
             {time}
           </span>
         )}
@@ -213,7 +213,7 @@ function MachineCard({
                     setAddingFabric(false);
                     setNewFabric("");
                   }}
-                  className="min-h-11 rounded-xl bg-zinc-100 px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-200"
+                  className="min-h-11 rounded-xl bg-slate-100 px-4 text-sm font-medium text-slate-700 hover:bg-slate-200"
                 >
                   ביטול
                 </button>
@@ -221,13 +221,13 @@ function MachineCard({
             )}
           </div>
 
-          <div className="divide-y divide-zinc-200/80 rounded-xl bg-white/70 px-3 ring-1 ring-black/5">
+          <div className="divide-y divide-slate-200/80 rounded-xl bg-white/70 px-3 ring-1 ring-black/5">
             {PRODUCTION_CHECKS.map((c) => {
               const state = row[c.key];
               return (
                 <div key={c.key} className="py-2">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-semibold text-zinc-800">{c.label}</span>
+                    <span className="text-sm font-semibold text-slate-800">{c.label}</span>
                     <OkNotOk
                       value={state}
                       onChange={(next) => save({ [c.key]: state === next ? null : next })}
@@ -253,7 +253,7 @@ function MachineCard({
           </div>
 
           <div>
-            <p className="mb-1.5 text-sm font-semibold text-zinc-800">מידות המוצר</p>
+            <p className="mb-1.5 text-sm font-semibold text-slate-800">מידות המוצר</p>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
@@ -262,7 +262,7 @@ function MachineCard({
                   ["thickness", "עובי"],
                 ] as const
               ).map(([key, label]) => (
-                <label key={key} className="flex flex-col gap-1 text-xs font-medium text-zinc-500">
+                <label key={key} className="flex flex-col gap-1 text-xs font-medium text-slate-500">
                   {label}
                   <input
                     value={row[key] ?? ""}

@@ -35,7 +35,7 @@ export default async function OrderPage({
         חזרה לרשימת ההזמנות
       </Link>
 
-      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200">
+      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
         <div className="flex items-center justify-between">
           <h1 className="text-lg font-bold text-brand">הזמנה {order.orderNumber}</h1>
           <a
@@ -46,7 +46,7 @@ export default async function OrderPage({
           </a>
         </div>
         {order.containerNumber && (
-          <p className="mt-1 text-sm text-zinc-500">מכולה: {order.containerNumber}</p>
+          <p className="mt-1 text-sm text-slate-500">מכולה: {order.containerNumber}</p>
         )}
         {order.supplierContactStatus && (
           <Link href="/supplier-contacts" className="mt-2 inline-block text-sm font-medium text-brand underline">

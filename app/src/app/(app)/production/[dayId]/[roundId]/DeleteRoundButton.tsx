@@ -19,7 +19,7 @@ export function DeleteRoundButton({ roundId, number }: { roundId: string; number
           <button
             disabled={pending}
             onClick={() => setConfirming(false)}
-            className="min-h-11 rounded-xl bg-zinc-100 px-4 text-sm font-semibold text-zinc-700 hover:bg-zinc-200"
+            className="min-h-11 rounded-xl bg-slate-100 px-4 text-sm font-semibold text-slate-700 hover:bg-slate-200"
           >
             ביטול
           </button>

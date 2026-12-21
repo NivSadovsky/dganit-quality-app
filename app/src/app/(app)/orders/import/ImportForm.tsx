@@ -31,7 +31,7 @@ export function ImportForm() {
         onDragLeave={() => setDragging(false)}
         onDrop={onDrop}
         className={`flex cursor-pointer flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed p-10 text-center transition ${
-          dragging ? "border-brand bg-brand/5" : "border-zinc-300 bg-white hover:border-brand"
+          dragging ? "border-brand bg-brand/5" : "border-slate-300 bg-white hover:border-brand"
         }`}
       >
         <span className="text-4xl">📄</span>

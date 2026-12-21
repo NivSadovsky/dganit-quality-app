@@ -28,7 +28,7 @@ export default async function SubcontractorsPage() {
       </div>
 
       {inspections.length === 0 && (
-        <p className="card p-6 text-center text-sm text-zinc-500">עדיין לא בוצעו בדיקות קבלני משנה.</p>
+        <p className="card p-6 text-center text-sm text-slate-500">עדיין לא בוצעו בדיקות קבלני משנה.</p>
       )}
 
       <div className="flex flex-col gap-2">
@@ -41,19 +41,19 @@ export default async function SubcontractorsPage() {
               key={i.id}
               href={`/subcontractors/${i.id}`}
               className={`flex items-center gap-3 rounded-2xl p-4 shadow-sm ring-1 transition-shadow hover:shadow-md ${
-                issues > 0 ? "bg-red-50 ring-red-200" : "bg-white ring-zinc-200"
+                issues > 0 ? "bg-red-50 ring-red-200" : "bg-white ring-slate-200"
               }`}
             >
               <div className="min-w-0 flex-1">
                 <p className="truncate text-base font-semibold">{i.subcontractor.name}</p>
-                <p className="text-sm text-zinc-500">
+                <p className="text-sm text-slate-500">
                   {weekdayHe(i.date)}, <span className="tabular">{formatDayString(i.date)}</span> ·{" "}
                   {i.products.length} מוצרים
                 </p>
               </div>
               {i.status === "OPEN" && <Pill tone="neutral">בעבודה</Pill>}
               {issues > 0 && <Pill tone="bad">{issues} עם בעיה</Pill>}
-              <ChevronIcon className="size-5 shrink-0 text-zinc-400" />
+              <ChevronIcon className="size-5 shrink-0 text-slate-400" />
             </Link>
           );
         })}
