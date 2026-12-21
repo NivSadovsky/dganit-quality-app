@@ -32,6 +32,13 @@ export default async function SubcontractorInspectionPage({
         </p>
       </div>
 
+      <a
+        href={`/export/subcontractor/${inspection.id}`}
+        className="block rounded-xl bg-white px-4 py-3 text-center text-sm font-semibold text-brand ring-1 ring-brand"
+      >
+        הורדת הבדיקה כ-PDF
+      </a>
+
       <InspectionProducts
         inspectionId={inspection.id}
         finished={inspection.status === "FINISHED"}
