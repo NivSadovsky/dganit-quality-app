@@ -4,7 +4,8 @@ import { db } from "@/lib/db";
 import { formatDayString, formatIsraelTime, weekdayHe } from "@/lib/israelTime";
 import { PRODUCTION_CHECKS } from "@/lib/production";
 // Importing this module also registers the Heebo font used below.
-import { pdfSafe } from "./renderInspectionPdf";
+import { PageFooter, pdfSafe, TopBand } from "./renderInspectionPdf";
+import { BidiText } from "./bidi";
 
 export async function getProductionDayForPdf(dayId: string) {
   return db.productionDay.findUnique({
@@ -27,26 +28,35 @@ type Check = ProductionDayForPdf["rounds"][number]["checks"][number];
 // sheet states row-reverse: the label column and the first machine (US01)
 // sit on the right, as in Dganit's RTL Excel sheet.
 const styles = StyleSheet.create({
-  page: { padding: 20, fontFamily: "Heebo", fontSize: 7, direction: "rtl", textAlign: "right" },
+  page: {
+    paddingTop: 26,
+    paddingHorizontal: 20,
+    paddingBottom: 34,
+    fontFamily: "Heebo",
+    fontSize: 7,
+    direction: "rtl",
+    textAlign: "right",
+  },
   header: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    borderBottom: "2pt solid #0b2f6b",
     paddingBottom: 6,
-    marginBottom: 8,
+    marginBottom: 9,
+    borderBottom: "0.75pt solid #cfd7e6",
   },
   logo: { width: 90, height: 28 },
-  title: { fontSize: 14, fontWeight: "bold", color: "#0b2f6b" },
-  meta: { fontSize: 8, color: "#555" },
-  block: { marginBottom: 10 },
-  table: { borderTop: "0.5pt solid #bbb", borderRight: "0.5pt solid #bbb" },
+  title: { fontSize: 17, fontWeight: "bold", color: "#0b2f6b" },
+  meta: { fontSize: 8.5, color: "#5b6477", marginTop: 2 },
+  block: { marginBottom: 11 },
+  table: { borderTop: "0.5pt solid #cfd7e6", borderRight: "0.5pt solid #cfd7e6" },
   row: { flexDirection: "row-reverse" },
+  rowAlt: { backgroundColor: "#f6f8fc" },
   cell: {
     flex: 1,
-    borderLeft: "0.5pt solid #bbb",
-    borderBottom: "0.5pt solid #bbb",
-    paddingVertical: 2,
+    borderLeft: "0.5pt solid #cfd7e6",
+    borderBottom: "0.5pt solid #cfd7e6",
+    paddingVertical: 3,
     paddingHorizontal: 1.5,
     textAlign: "center",
     justifyContent: "center",
@@ -58,24 +68,17 @@ const styles = StyleSheet.create({
     flexBasis: 84,
     textAlign: "right",
     fontWeight: "bold",
-    backgroundColor: "#f4f6fb",
-    paddingHorizontal: 3,
+    color: "#0b2f6b",
+    backgroundColor: "#eaeff9",
+    paddingHorizontal: 4,
   },
-  headCell: { backgroundColor: "#eef2fb", fontWeight: "bold", color: "#0b2f6b" },
-  off: { backgroundColor: "#ececec", color: "#777" },
+  headCell: { backgroundColor: "#0b2f6b", color: "#ffffff", fontWeight: "bold", fontSize: 8 },
+  headOff: { backgroundColor: "#8b93a3", color: "#ffffff" },
+  off: { backgroundColor: "#eceef2", color: "#7b8394" },
   ok: { color: "#2e7d32", fontWeight: "bold", fontSize: 9 },
-  notOk: { color: "#c62828", fontWeight: "bold", fontSize: 9, backgroundColor: "#ffebee" },
-  notes: { marginTop: 3 },
-  note: { fontSize: 7.5, marginTop: 1.5 },
-  footer: {
-    position: "absolute",
-    bottom: 10,
-    left: 20,
-    right: 20,
-    fontSize: 7,
-    color: "#999",
-    textAlign: "center",
-  },
+  notOk: { color: "#c62828", fontWeight: "bold", fontSize: 9, backgroundColor: "#ffe3e6" },
+  notes: { marginTop: 4, paddingRight: 2 },
+  note: { fontSize: 7.5, marginTop: 1.5, color: "#2b3347" },
 });
 
 type RowDef = { label: string; value: (c: Check) => string; state?: (c: Check) => string | null };
@@ -110,6 +113,7 @@ export async function renderProductionDayPdf(day: ProductionDayForPdf): Promise<
   const doc = (
     <Document title={`בדיקות ייצור ${formatDayString(day.date)}`} author="Sadovsky Ltd">
       <Page size="A4" orientation="landscape" style={styles.page}>
+        <TopBand />
         <View style={styles.header} fixed>
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
           <Image src={logoPath} style={styles.logo} />
@@ -137,13 +141,13 @@ export async function renderProductionDayPdf(day: ProductionDayForPdf): Promise<
                 <View style={styles.row}>
                   <Text style={[styles.cell, styles.labelCell, styles.headCell]}>בדיקה {round.number}</Text>
                   {round.checks.map((c) => (
-                    <Text key={c.id} style={[styles.cell, styles.headCell, c.inactive ? styles.off : {}]}>
+                    <Text key={c.id} style={[styles.cell, styles.headCell, c.inactive ? styles.headOff : {}]}>
                       {c.machine.name}
                     </Text>
                   ))}
                 </View>
-                {ROWS.map((row) => (
-                  <View key={row.label} style={styles.row}>
+                {ROWS.map((row, rowIndex) => (
+                  <View key={row.label} style={[styles.row, rowIndex % 2 === 1 ? styles.rowAlt : {}]}>
                     <Text style={[styles.cell, styles.labelCell]}>{row.label}</Text>
                     {round.checks.map((c) => {
                       const state = row.state?.(c);
@@ -167,24 +171,16 @@ export async function renderProductionDayPdf(day: ProductionDayForPdf): Promise<
               {(notes.length > 0 || round.remarks) && (
                 <View style={styles.notes}>
                   {notes.map((n, i) => (
-                    <Text key={i} style={styles.note}>
-                      {pdfSafe(n)}
-                    </Text>
+                    <BidiText key={i} text={n} style={styles.note} />
                   ))}
-                  {round.remarks && (
-                    <Text style={styles.note}>הערות: {pdfSafe(round.remarks)}</Text>
-                  )}
+                  {round.remarks && <BidiText text={`הערות: ${round.remarks}`} style={styles.note} />}
                 </View>
               )}
             </View>
           );
         })}
 
-        <Text
-          style={styles.footer}
-          render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`}
-          fixed
-        />
+        <PageFooter lang="he" />
       </Page>
     </Document>
   );

@@ -5,6 +5,9 @@
   --foreground: #171717;
   --brand: #0b2f6b;
   --brand-dark: #071d45;
+  /* A very light tint of the brand blue — used for quiet surfaces (tab strip,
+     active states, section bars) so the navy stays reserved for emphasis. */
+  --brand-tint: #eef2fb;
 }
 
 @theme inline {
@@ -12,6 +15,7 @@
   --color-foreground: var(--foreground);
   --color-brand: var(--brand);
   --color-brand-dark: var(--brand-dark);
+  --color-brand-tint: var(--brand-tint);
   --font-sans: var(--font-heebo);
 }
 
@@ -19,4 +23,46 @@ body {
   background: var(--background);
   color: var(--foreground);
   font-family: var(--font-heebo), Arial, sans-serif;
+}
+
+/* ---- Browser surfaces: theme what the browser would otherwise leave grey --- */
+
+html {
+  /* Anchors and focus jumps land below the sticky tab strip. */
+  scroll-padding-top: 4rem;
+  accent-color: var(--brand);
+  -webkit-tap-highlight-color: transparent;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand) 22%, white);
+}
+
+:where(a, button, summary, [tabindex]):focus-visible,
+:where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--brand);
+  outline-offset: 2px;
+}
+
+/* ---- Shared building blocks (one definition, used across the new screens) -- */
+
+/* Text fields: 44px tall so they are easy to hit with a thumb. */
+@utility field {
+  @apply min-h-11 w-full rounded-xl border border-zinc-300 bg-white px-3.5 py-2 text-[15px] text-zinc-900 placeholder:text-zinc-400;
+  &:focus {
+    @apply border-brand ring-2 ring-brand/20;
+    outline: none;
+  }
+  &:read-only {
+    @apply bg-zinc-50 text-zinc-600;
+  }
+}
+
+/* A white content card. Tone variants only tint the surface and the hairline. */
+@utility card {
+  @apply rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200;
+}
+
+@utility tabular {
+  font-variant-numeric: tabular-nums;
 }

@@ -1,7 +1,7 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
+import { BackLink, DownloadIcon } from "@/components/ui";
 import { formatDayString, weekdayHe } from "@/lib/israelTime";
 import { InspectionProducts } from "./InspectionProducts";
 import { GeneralDetailsCard, PhotosCard, RemarksCard } from "./InspectionExtras";
@@ -23,21 +23,20 @@ export default async function SubcontractorInspectionPage({
   if (!inspection) notFound();
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4 pb-28">
-      <Link href="/subcontractors" className="text-sm text-brand underline">
-        חזרה לבדיקות קבלני משנה
-      </Link>
+    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4 pb-36">
+      <BackLink href="/subcontractors">חזרה לבדיקות קבלני משנה</BackLink>
       <div>
-        <h1 className="text-xl font-bold text-brand">דו״ח בדיקת קבלן משנה</h1>
+        <h1 className="text-2xl font-bold text-brand">דו״ח בדיקת קבלן משנה</h1>
         <p className="text-sm text-zinc-500">
-          {inspection.subcontractor.name} · {weekdayHe(inspection.date)}, {formatDayString(inspection.date)}
+          {inspection.subcontractor.name} · {weekdayHe(inspection.date)},{" "}
+          <span className="tabular">{formatDayString(inspection.date)}</span>
         </p>
       </div>
-
       <a
         href={`/export/subcontractor/${inspection.id}`}
-        className="block rounded-xl bg-white px-4 py-3 text-center text-sm font-semibold text-brand ring-1 ring-brand"
+        className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-white px-4 text-sm font-semibold text-brand ring-1 ring-brand/40 transition-colors hover:bg-brand-tint"
       >
+        <DownloadIcon className="size-4" />
         הורדת הבדיקה כ-PDF
       </a>
 

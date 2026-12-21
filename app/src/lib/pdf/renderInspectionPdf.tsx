@@ -15,6 +15,7 @@ import type { Style } from "@react-pdf/types";
 import { imageSizeFromFile } from "image-size/fromFile";
 import type { InspectionFull } from "@/lib/inspections";
 import { storageAbsPath } from "@/lib/storage";
+import { BidiText } from "./bidi";
 import {
   CHECK_SECTION_LABELS_HE,
   CHECK_ROW_LABELS_EN,
@@ -67,16 +68,17 @@ const styles = StyleSheet.create({
     paddingBottom: 8,
   },
   logo: { width: 110, height: 35 },
-  title: { fontSize: 16, fontWeight: "bold", color: "#0b2f6b" },
-  meta: { fontSize: 9, color: "#555", textAlign: "right" },
-  metaEn: { fontSize: 9, color: "#555", textAlign: "left" },
+  topBand: { position: "absolute", top: 0, left: 0, right: 0, height: 7, backgroundColor: "#0b2f6b" },
+  title: { fontSize: 18, fontWeight: "bold", color: "#0b2f6b" },
+  meta: { fontSize: 9.5, color: "#5b6477", textAlign: "right", marginTop: 2 },
+  metaEn: { fontSize: 9.5, color: "#5b6477", textAlign: "left", marginTop: 2 },
   sectionTitle: {
     fontSize: 11,
     fontWeight: "bold",
     color: "#0b2f6b",
     backgroundColor: "#eef2fb",
-    padding: 4,
-    marginTop: 10,
+    padding: 5,
+    marginTop: 12,
     marginBottom: 4,
     textAlign: "right",
   },
@@ -85,8 +87,8 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#0b2f6b",
     backgroundColor: "#eef2fb",
-    padding: 4,
-    marginTop: 10,
+    padding: 5,
+    marginTop: 12,
     marginBottom: 4,
     textAlign: "left",
   },
@@ -96,25 +98,27 @@ const styles = StyleSheet.create({
   kvItemRtl: { width: "50%", flexDirection: "row-reverse", paddingVertical: 2, gap: 4 },
   kvLabel: { color: "#555", fontWeight: "bold" },
   kvValue: { flexShrink: 1 },
-  table: { borderTop: "0.5pt solid #ccc", borderLeft: "0.5pt solid #ccc" },
+  table: { borderTop: "0.5pt solid #cfd7e6", borderLeft: "0.5pt solid #cfd7e6" },
   tr: { flexDirection: "row" },
   trRtl: { flexDirection: "row-reverse" },
   th: {
     flex: 1,
-    borderRight: "0.5pt solid #ccc",
-    borderBottom: "0.5pt solid #ccc",
-    backgroundColor: "#f4f6fb",
+    borderRight: "0.5pt solid #cfd7e6",
+    borderBottom: "0.5pt solid #cfd7e6",
+    backgroundColor: "#e6ecf8",
     padding: 4,
     fontWeight: "bold",
+    color: "#0b2f6b",
     textAlign: "right",
   },
   thEn: {
     flex: 1,
-    borderRight: "0.5pt solid #ccc",
-    borderBottom: "0.5pt solid #ccc",
-    backgroundColor: "#f4f6fb",
+    borderRight: "0.5pt solid #cfd7e6",
+    borderBottom: "0.5pt solid #cfd7e6",
+    backgroundColor: "#e6ecf8",
     padding: 4,
     fontWeight: "bold",
+    color: "#0b2f6b",
     textAlign: "left",
   },
   tdOk: { backgroundColor: "#e8f5e9", textAlign: "center", fontWeight: "bold", color: "#2e7d32" },
@@ -122,16 +126,16 @@ const styles = StyleSheet.create({
   tdNa: { backgroundColor: "#f4f4f5", textAlign: "center", fontWeight: "bold", color: "#71717a" },
   td: {
     flex: 1,
-    borderRight: "0.5pt solid #ccc",
-    borderBottom: "0.5pt solid #ccc",
-    padding: 4,
+    borderRight: "0.5pt solid #cfd7e6",
+    borderBottom: "0.5pt solid #cfd7e6",
+    padding: 5,
     textAlign: "right",
   },
   tdEn: {
     flex: 1,
-    borderRight: "0.5pt solid #ccc",
-    borderBottom: "0.5pt solid #ccc",
-    padding: 4,
+    borderRight: "0.5pt solid #cfd7e6",
+    borderBottom: "0.5pt solid #cfd7e6",
+    padding: 5,
     textAlign: "left",
   },
   tdLabel: { flex: 2 },
@@ -147,17 +151,43 @@ const styles = StyleSheet.create({
   photoNote: { fontSize: 8, color: "#555", marginTop: 2 },
   footer: {
     position: "absolute",
-    bottom: 16,
+    bottom: 14,
     left: 28,
     right: 28,
     fontSize: 8,
-    color: "#999",
+    color: "#8a94a8",
     textAlign: "center",
   },
-  signatureBlock: { marginTop: 28, alignItems: "center" },
+  footerRow: {
+    position: "absolute",
+    bottom: 14,
+    left: 28,
+    right: 28,
+    flexDirection: "row-reverse",
+    justifyContent: "space-between",
+    fontSize: 8,
+    color: "#8a94a8",
+    borderTop: "0.5pt solid #d9dfeb",
+    paddingTop: 5,
+  },
+  footerRowEn: {
+    position: "absolute",
+    bottom: 14,
+    left: 28,
+    right: 28,
+    flexDirection: "row",
+    justifyContent: "space-between",
+    fontSize: 8,
+    color: "#8a94a8",
+    borderTop: "0.5pt solid #d9dfeb",
+    paddingTop: 5,
+  },
+
+  signatureBlock: { marginTop: 18, alignItems: "center" },
+  signatureRule: { width: 150, borderTop: "0.75pt solid #9aa6bf", marginTop: 2, marginBottom: 5 },
   signatureName: { fontSize: 9, fontWeight: "bold", color: "#222", textAlign: "center" },
   signatureTitle: { fontSize: 8, color: "#555", textAlign: "center" },
-  signatureLogo: { width: 90, height: 28, marginTop: 6 },
+  signatureLogo: { width: 77, height: 24, marginTop: 4 },
 });
 
 const CHECK_SECTIONS: CheckSection[] = ["PACKAGING", "VISUAL", "PRODUCT"];
@@ -227,7 +257,12 @@ export function PhotosSection({
             <View key={p.id} style={styles.photoBoxLandscape} wrap={false}>
               {/* eslint-disable-next-line jsx-a11y/alt-text */}
               <Image src={p.absPath} style={styles.photoLandscape} />
-              {p.note && <Text style={styles.photoNote}>{pdfSafe(p.note)}</Text>}
+              {p.note &&
+                (rtl ? (
+                  <BidiText text={p.note} style={styles.photoNote} />
+                ) : (
+                  <Text style={styles.photoNote}>{pdfSafe(p.note)}</Text>
+                ))}
             </View>
           ))}
         </View>
@@ -239,7 +274,12 @@ export function PhotosSection({
             <View key={p.id} style={styles.photoBoxPortrait} wrap={false}>
               {/* eslint-disable-next-line jsx-a11y/alt-text */}
               <Image src={p.absPath} style={styles.photoPortrait} />
-              {p.note && <Text style={styles.photoNote}>{pdfSafe(p.note)}</Text>}
+              {p.note &&
+                (rtl ? (
+                  <BidiText text={p.note} style={styles.photoNote} />
+                ) : (
+                  <Text style={styles.photoNote}>{pdfSafe(p.note)}</Text>
+                ))}
             </View>
           ))}
         </View>
@@ -248,11 +288,27 @@ export function PhotosSection({
   );
 }
 
+// Company line + page number, repeated on every page. Two separate texts: a
+// single string mixing Hebrew with "1 / 2" can reorder the numbers under rtl.
+export function PageFooter({ lang }: { lang: "he" | "en" }) {
+  return (
+    <View fixed style={lang === "he" ? styles.footerRow : styles.footerRowEn}>
+      <Text>{lang === "he" ? "סדובסקי · איכות ובקלות" : "Sadovsky · Quality Control"}</Text>
+      <Text render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} />
+    </View>
+  );
+}
+
+// The thin navy band at the very top of every page — the report's letterhead.
+export function TopBand() {
+  return <View fixed style={styles.topBand} />;
+}
+
 export function SignatureBlock() {
   const logoPath = join(process.cwd(), "public", "logo.png");
   return (
     <View style={styles.signatureBlock} wrap={false}>
-      <Svg width={140} height={36} viewBox="0 0 140 36">
+      <Svg width={120} height={31} viewBox="0 0 140 36">
         <Path
           d="M6,26 C14,6 20,32 28,16 C34,4 40,30 48,14 C54,4 58,26 66,18 C72,12 76,24 84,14 C90,6 94,22 102,16 C108,12 112,20 120,10 C124,6 128,14 134,8"
           stroke="#1a2a5e"
@@ -260,6 +316,7 @@ export function SignatureBlock() {
           fill="none"
         />
       </Svg>
+      <View style={styles.signatureRule} />
       <Text style={styles.signatureName}>דגנית חגי</Text>
       <Text style={styles.signatureTitle}>מנהלת איכות, סדובסקי בע&quot;מ</Text>
       <Text style={styles.signatureTitle}>חוצות היוצר 13ב&#39;, אשקלון</Text>
@@ -281,6 +338,7 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
   const doc = (
     <Document title={`דוח בקרת איכות ${inspection.serialNumber}`} author="Sadovsky Ltd">
       <Page size="A4" style={styles.page} wrap>
+        <TopBand />
         <View style={styles.headerRowRtl}>
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
           <Image src={logoPath} style={styles.logo} />
@@ -340,7 +398,9 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
                     <Text style={[styles.td, row.result === "NOT_RELEVANT" ? styles.tdNa : {}]}>
                       {row.result === "NOT_RELEVANT" ? "—" : ""}
                     </Text>
-                    <Text style={[styles.td, { flex: 2 }]}>{pdfSafe(row.note)}</Text>
+                    <View style={[styles.td, { flex: 2 }]}>
+                      <BidiText text={row.note} />
+                    </View>
                   </View>
                 ))}
               </View>
@@ -382,7 +442,9 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
               </View>
               {inspection.findings.map((f) => (
                 <View style={styles.trRtl} key={f.id}>
-                  <Text style={[styles.td, { flex: 3 }]}>{pdfSafe(f.text)}</Text>
+                  <View style={[styles.td, { flex: 3 }]}>
+                    <BidiText text={f.text} />
+                  </View>
                   <Text style={styles.td}>
                     {SEVERITY_LABELS_HE[f.severity as keyof typeof SEVERITY_LABELS_HE]}
                   </Text>
@@ -393,7 +455,9 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
         )}
 
         <Text style={styles.sectionTitle}>מסקנות</Text>
-        <Text style={styles.conclusions}>{inspection.conclusions ? pdfSafe(inspection.conclusions) : "—"}</Text>
+        <View style={{ marginTop: 4 }}>
+          <BidiText text={inspection.conclusions || "—"} style={{ lineHeight: 1.4 }} />
+        </View>
 
         <PhotosSection
           rtl
@@ -405,7 +469,7 @@ export async function renderInspectionPdf(inspection: InspectionFull): Promise<B
 
         <SignatureBlock />
 
-        <Text style={styles.footer} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} fixed />
+        <PageFooter lang="he" />
       </Page>
     </Document>
   );
@@ -425,6 +489,7 @@ export async function renderInspectionEnglishPdf(inspection: InspectionFull): Pr
   const doc = (
     <Document title={`Quality Control Report ${inspection.serialNumber}`} author="Sadovsky Ltd">
       <Page size="A4" style={styles.pageEn} wrap>
+        <TopBand />
         <View style={styles.headerRow}>
           {/* eslint-disable-next-line jsx-a11y/alt-text */}
           <Image src={logoPath} style={styles.logo} />
@@ -564,7 +629,7 @@ export async function renderInspectionEnglishPdf(inspection: InspectionFull): Pr
 
         <SignatureBlock />
 
-        <Text style={styles.footer} render={({ pageNumber, totalPages }) => `${pageNumber} / ${totalPages}`} fixed />
+        <PageFooter lang="en" />
       </Page>
     </Document>
   );
@@ -576,9 +641,13 @@ function KV({ label, value, ltr }: { label: string; value?: string | null; ltr?:
   return (
     <View style={ltr ? styles.kvItem : styles.kvItemRtl}>
       <Text style={styles.kvLabel}>{label}:</Text>
-      <Text style={[styles.kvValue, ltr ? { textAlign: "left" } : { textAlign: "right" }]}>
-        {value ? pdfSafe(value) : "—"}
-      </Text>
+      {ltr ? (
+        <Text style={[styles.kvValue, { textAlign: "left" }]}>{value ? pdfSafe(value) : "—"}</Text>
+      ) : (
+        <View style={styles.kvValue}>
+          <BidiText text={value || "—"} />
+        </View>
+      )}
     </View>
   );
 }

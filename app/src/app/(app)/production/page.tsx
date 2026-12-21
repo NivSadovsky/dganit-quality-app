@@ -3,6 +3,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { OpenRoundButton } from "./OpenRoundButton";
 import { formatDayString, israelDateString, weekdayHe } from "@/lib/israelTime";
+import { ChevronIcon } from "@/components/ui";
 
 export default async function ProductionPage() {
   await requireUser();
@@ -16,18 +17,18 @@ export default async function ProductionPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4">
-      <h1 className="text-xl font-bold text-brand">בדיקות ייצור</h1>
+      <h1 className="text-2xl font-bold text-brand">בדיקות ייצור</h1>
 
-      <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200">
+      <div className="card">
         <p className="mb-3 text-sm text-zinc-500">
-          היום, {weekdayHe(today)} {formatDayString(today)}
+          היום, {weekdayHe(today)} <span className="tabular">{formatDayString(today)}</span>
           {todayRecord ? ` · ${todayRecord.rounds.length} בדיקות עד כה` : ""}
         </p>
         <OpenRoundButton nextNumber={(todayRecord?.rounds.length ?? 0) + 1} />
         {todayRecord && (
           <Link
             href={`/production/${todayRecord.id}`}
-            className="mt-3 block text-center text-sm text-brand underline"
+            className="mt-2 flex min-h-11 items-center justify-center text-sm font-medium text-brand hover:underline"
           >
             מעבר לדף היום
           </Link>
@@ -35,9 +36,7 @@ export default async function ProductionPage() {
       </div>
 
       {days.length === 0 && (
-        <p className="rounded-2xl bg-white p-6 text-center text-sm text-zinc-500 ring-1 ring-zinc-200">
-          עדיין לא בוצעו בדיקות ייצור.
-        </p>
+        <p className="card p-6 text-center text-sm text-zinc-500">עדיין לא בוצעו בדיקות ייצור.</p>
       )}
 
       <div className="flex flex-col gap-2">
@@ -45,13 +44,15 @@ export default async function ProductionPage() {
           <Link
             key={day.id}
             href={`/production/${day.id}`}
-            className="flex items-center justify-between rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200 hover:ring-brand"
+            className="card flex items-center gap-3 transition-shadow hover:shadow-md"
           >
-            <div>
-              <p className="font-medium">{formatDayString(day.date)}</p>
-              <p className="text-xs text-zinc-500">{weekdayHe(day.date)}</p>
+            <div className="min-w-0 flex-1">
+              <p className="tabular text-base font-semibold">{formatDayString(day.date)}</p>
+              <p className="text-sm text-zinc-500">
+                {weekdayHe(day.date)} · {day.rounds.length} בדיקות
+              </p>
             </div>
-            <span className="text-xs text-zinc-400">{day.rounds.length} בדיקות</span>
+            <ChevronIcon className="size-5 shrink-0 text-zinc-400" />
           </Link>
         ))}
       </div>

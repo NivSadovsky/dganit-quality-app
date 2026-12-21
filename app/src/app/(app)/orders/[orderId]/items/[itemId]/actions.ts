@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { saveFile } from "@/lib/storage";
+import { compressPhoto } from "@/lib/image";
 import { CHECK_RESULTS, SEVERITIES, PRODUCT_TYPES } from "@/lib/constants";
 import { renderInspectionPdf, renderInspectionEnglishPdf } from "@/lib/pdf/renderInspectionPdf";
 import { inspectionInclude, startInspection } from "@/lib/inspections";
@@ -196,9 +197,10 @@ export async function uploadPhoto(inspectionId: string, formData: FormData) {
   const count = await db.inspectionPhoto.count({ where: { inspectionId } });
   if (count >= MAX_PHOTOS) return;
 
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const ext = file.name.split(".").pop()?.toLowerCase() || "jpg";
-  const relPath = await saveFile(`inspection-photos/${inspectionId}/${Date.now()}.${ext}`, buffer);
+  const photo = await compressPhoto(Buffer.from(await file.arrayBuffer()));
+  const rawExt = file.name.split(".").pop()?.toLowerCase() ?? "";
+  const ext = photo.ext || (/^[a-z0-9]{1,5}$/.test(rawExt) ? rawExt : "jpg");
+  const relPath = await saveFile(`inspection-photos/${inspectionId}/${Date.now()}.${ext}`, photo.data);
 
   await db.inspectionPhoto.create({
     data: { inspectionId, order: count, url: relPath, isPrimary: count === 0 },

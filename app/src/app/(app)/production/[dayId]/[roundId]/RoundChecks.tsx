@@ -4,6 +4,7 @@ import { useRef, useState, useTransition } from "react";
 import { addFabricType, updateCheck } from "../../actions";
 import { formatIsraelTime } from "@/lib/israelTime";
 import { PRODUCTION_CHECKS, type CheckState } from "@/lib/production";
+import { AlertIcon, CheckCircleIcon, OkNotOk, Switch } from "@/components/ui";
 
 export type CheckRow = {
   id: string;
@@ -36,7 +37,7 @@ export function RoundChecks({
   const [fabrics, setFabrics] = useState(fabricTypes);
 
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3 sm:grid-cols-2 sm:items-start">
       {checks.map((c) => (
         <MachineCard
           key={c.id}
@@ -133,12 +134,14 @@ function MachineCard({
   };
 
   const states = PRODUCTION_CHECKS.map((c) => row[c.key]);
+  const hasProblem = states.includes("NOT_OK");
+  const allOk = states.every((s) => s === "OK");
   const tone = row.inactive
-    ? "bg-zinc-50 ring-zinc-200"
-    : states.includes("NOT_OK")
-      ? "bg-red-50 ring-red-300"
-      : states.every((s) => s === "OK")
-        ? "bg-green-50 ring-green-300"
+    ? "bg-zinc-100 ring-zinc-200"
+    : hasProblem
+      ? "bg-red-50 ring-red-200"
+      : allOk
+        ? "bg-green-50 ring-green-200"
         : "bg-white ring-zinc-200";
 
   const time = row.checkedAt ? formatIsraelTime(new Date(row.checkedAt)) : "";
@@ -147,38 +150,39 @@ function MachineCard({
   const options = row.fabricType && !fabrics.includes(row.fabricType) ? [...fabrics, row.fabricType] : fabrics;
 
   return (
-    <div className={`rounded-2xl p-4 shadow-sm ring-1 ${tone}`}>
-      <div className="flex items-center justify-between gap-2">
-        <h2 className="text-lg font-bold text-brand">{row.machineName}</h2>
-        <div className="flex items-center gap-3 text-sm">
-          {time && <span className="rounded-lg bg-white/70 px-2 py-0.5 text-zinc-600">{time}</span>}
-          <label className="flex items-center gap-1.5 text-zinc-600">
-            <input
-              type="checkbox"
-              checked={row.inactive}
-              onChange={(e) => save({ inactive: e.target.checked })}
-              className="h-5 w-5 accent-zinc-600"
-            />
-            לא פעיל
-          </label>
+    <section aria-label={row.machineName} className={`rounded-2xl p-4 shadow-sm ring-1 ${tone}`}>
+      <div className="flex items-center gap-2.5">
+        <h2 className={`text-lg font-bold ${row.inactive ? "text-zinc-500" : "text-brand"}`}>
+          {row.machineName}
+        </h2>
+        {!row.inactive && hasProblem && <AlertIcon className="size-5 text-red-600" />}
+        {!row.inactive && !hasProblem && allOk && <CheckCircleIcon className="size-5 text-green-600" />}
+        {time && !row.inactive && (
+          <span className="tabular rounded-md bg-white px-2 py-0.5 text-xs font-medium text-zinc-600 ring-1 ring-zinc-200">
+            {time}
+          </span>
+        )}
+        <div className="ms-auto">
+          <Switch label="לא פעיל" checked={row.inactive} onChange={(next) => save({ inactive: next })} />
         </div>
       </div>
 
-      <input
-        value={row.workerName ?? ""}
-        onChange={(e) => setRow((r) => ({ ...r, workerName: e.target.value }))}
-        onBlur={(e) => saveText("workerName", e.target.value)}
-        placeholder="שם עובדת"
-        className="mt-2 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
-      />
-
       {!row.inactive && (
-        <div className="mt-3 flex flex-col gap-3">
-          <div>
+        <div className="mt-2 flex flex-col gap-4">
+          <div className="grid gap-2.5 sm:grid-cols-2">
+            <input
+              value={row.workerName ?? ""}
+              onChange={(e) => setRow((r) => ({ ...r, workerName: e.target.value }))}
+              onBlur={(e) => saveText("workerName", e.target.value)}
+              placeholder="שם עובדת"
+              aria-label="שם עובדת"
+              className="field"
+            />
             <select
               value={row.fabricType ?? ""}
               onChange={(e) => onFabricSelect(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+              aria-label="סוג בד"
+              className="field"
             >
               <option value="">סוג בד</option>
               {options.map((f) => (
@@ -189,18 +193,18 @@ function MachineCard({
               <option value={ADD_NEW}>➕ הוספת סוג בד חדש…</option>
             </select>
             {addingFabric && (
-              <div className="mt-2 flex gap-2">
+              <div className="flex gap-2 sm:col-span-2">
                 <input
                   autoFocus
                   value={newFabric}
                   onChange={(e) => setNewFabric(e.target.value)}
                   placeholder="שם סוג הבד החדש"
-                  className="min-w-0 flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm"
+                  className="field min-w-0 flex-1"
                 />
                 <button
                   disabled={pending || !newFabric.trim()}
                   onClick={saveNewFabric}
-                  className="rounded-lg bg-brand px-3 py-2 text-sm font-medium text-white disabled:opacity-50"
+                  className="min-h-11 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-dark disabled:opacity-50"
                 >
                   שמירה
                 </button>
@@ -209,7 +213,7 @@ function MachineCard({
                     setAddingFabric(false);
                     setNewFabric("");
                   }}
-                  className="rounded-lg bg-zinc-100 px-3 py-2 text-sm"
+                  className="min-h-11 rounded-xl bg-zinc-100 px-4 text-sm font-medium text-zinc-700 hover:bg-zinc-200"
                 >
                   ביטול
                 </button>
@@ -217,51 +221,39 @@ function MachineCard({
             )}
           </div>
 
-          {PRODUCTION_CHECKS.map((c) => {
-            const state = row[c.key];
-            const setState = (next: "OK" | "NOT_OK") => save({ [c.key]: state === next ? null : next });
-            return (
-              <div key={c.key} className="flex flex-col gap-2">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium">{c.label}</span>
-                  <div className="flex gap-1.5">
-                    <button
-                      onClick={() => setState("OK")}
-                      className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
-                        state === "OK" ? "bg-green-600 text-white" : "bg-zinc-100 text-zinc-700"
-                      }`}
-                    >
-                      תקין
-                    </button>
-                    <button
-                      onClick={() => setState("NOT_OK")}
-                      className={`rounded-lg px-4 py-1.5 text-sm font-medium ${
-                        state === "NOT_OK" ? "bg-red-600 text-white" : "bg-zinc-100 text-zinc-700"
-                      }`}
-                    >
-                      לא תקין
-                    </button>
+          <div className="divide-y divide-zinc-200/80 rounded-xl bg-white/70 px-3 ring-1 ring-black/5">
+            {PRODUCTION_CHECKS.map((c) => {
+              const state = row[c.key];
+              return (
+                <div key={c.key} className="py-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-sm font-semibold text-zinc-800">{c.label}</span>
+                    <OkNotOk
+                      value={state}
+                      onChange={(next) => save({ [c.key]: state === next ? null : next })}
+                    />
                   </div>
+                  {state === "NOT_OK" && (
+                    <textarea
+                      rows={2}
+                      value={row[c.noteKey] ?? ""}
+                      onChange={(e) => setRow((r) => ({ ...r, [c.noteKey]: e.target.value }))}
+                      onBlur={(e) => {
+                        const v = e.target.value.trim() === "" ? null : e.target.value.trim();
+                        if (v !== (saved.current[c.noteKey] ?? null)) save({ [c.noteKey]: v });
+                      }}
+                      placeholder="מה הבעיה?"
+                      aria-label={`${c.label} — מה הבעיה?`}
+                      className="field mt-2 border-red-300"
+                    />
+                  )}
                 </div>
-                {state === "NOT_OK" && (
-                  <textarea
-                    rows={2}
-                    value={row[c.noteKey] ?? ""}
-                    onChange={(e) => setRow((r) => ({ ...r, [c.noteKey]: e.target.value }))}
-                    onBlur={(e) => {
-                      const v = e.target.value.trim() === "" ? null : e.target.value.trim();
-                      if (v !== (saved.current[c.noteKey] ?? null)) save({ [c.noteKey]: v });
-                    }}
-                    placeholder="מה הבעיה?"
-                    className="w-full rounded-lg border border-red-300 bg-white px-3 py-2 text-sm"
-                  />
-                )}
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
 
           <div>
-            <p className="mb-1 text-sm font-medium">מידות המוצר</p>
+            <p className="mb-1.5 text-sm font-semibold text-zinc-800">מידות המוצר</p>
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
@@ -270,13 +262,13 @@ function MachineCard({
                   ["thickness", "עובי"],
                 ] as const
               ).map(([key, label]) => (
-                <label key={key} className="flex flex-col gap-1 text-xs text-zinc-500">
+                <label key={key} className="flex flex-col gap-1 text-xs font-medium text-zinc-500">
                   {label}
                   <input
                     value={row[key] ?? ""}
                     onChange={(e) => setRow((r) => ({ ...r, [key]: e.target.value }))}
                     onBlur={(e) => saveText(key, e.target.value)}
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-2 py-2 text-sm text-zinc-900"
+                    className="field tabular px-2.5 text-center"
                   />
                 </label>
               ))}
@@ -285,7 +277,11 @@ function MachineCard({
         </div>
       )}
 
-      {error && <p className="mt-2 text-xs text-red-600">השמירה נכשלה — נסו שוב</p>}
-    </div>
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-600">
+          השמירה נכשלה — נסו שוב
+        </p>
+      )}
+    </section>
   );
 }

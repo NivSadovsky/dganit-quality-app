@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { openRound } from "./actions";
+import { PlusIcon } from "@/components/ui";
 
 export function OpenRoundButton({ nextNumber }: { nextNumber: number }) {
   const [pending, startTransition] = useTransition();
@@ -23,11 +24,16 @@ export function OpenRoundButton({ nextNumber }: { nextNumber: number }) {
             }
           });
         }}
-        className="w-full rounded-xl bg-brand px-5 py-3.5 text-lg font-bold text-white disabled:opacity-60"
+        className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 text-lg font-bold text-white shadow-sm transition-colors hover:bg-brand-dark active:bg-brand-dark disabled:opacity-60"
       >
+        {!pending && <PlusIcon className="size-5" />}
         {pending ? "פותח בדיקה..." : `פתיחת בדיקה ${nextNumber}`}
       </button>
-      {error && <p className="mt-2 text-sm text-red-600">לא הצלחנו לפתוח בדיקה — נסו שוב</p>}
+      {error && (
+        <p role="alert" className="mt-2 text-sm text-red-600">
+          לא הצלחנו לפתוח בדיקה — נסו שוב
+        </p>
+      )}
     </div>
   );
 }

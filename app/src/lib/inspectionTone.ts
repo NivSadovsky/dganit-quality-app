@@ -22,6 +22,6 @@ export function toneFromInspections(
 }
 
 export const TONE_CLASSES: Record<Tone, string> = {
-  ok: "bg-green-50 ring-green-300",
-  bad: "bg-red-50 ring-red-300",
+  ok: "bg-green-50 ring-green-200",
+  bad: "bg-red-50 ring-red-200",
 };

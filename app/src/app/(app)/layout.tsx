@@ -4,6 +4,7 @@ import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { logout } from "@/app/login/actions";
+import { MainNav } from "./MainNav";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await getCurrentUser();
@@ -15,46 +16,33 @@ export default async function AppLayout({ children }: { children: React.ReactNod
 
   return (
     <div className="flex min-h-full flex-col">
-      <header className="sticky top-0 z-10 flex flex-col gap-2 bg-brand px-4 py-3 text-white shadow-sm sm:flex-row sm:items-center sm:py-5">
-        <Link href="/orders" className="flex items-center">
-          <Image
-            src="/logo.png"
-            alt="Sadovsky"
-            width={200}
-            height={63}
-            className="h-12 w-auto rounded bg-white px-2 py-1.5 sm:h-[4.5rem]"
-          />
-        </Link>
-        <div className="flex-1 text-center text-sm font-bold sm:text-2xl">
-          <span className="hidden sm:inline">סדובסקי - </span>
-          איכות ובקלות
-        </div>
-        <div className="flex flex-wrap items-center justify-between gap-2 text-sm sm:justify-end sm:gap-3">
-          <Link href="/orders" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
-            הזמנות
+      <header className="bg-brand text-white">
+        <div className="mx-auto flex w-full max-w-4xl items-center gap-3 px-4 py-2.5 sm:py-3.5">
+          <Link href="/orders" className="shrink-0">
+            <Image
+              src="/logo.png"
+              alt="Sadovsky"
+              width={200}
+              height={63}
+              priority
+              className="h-9 w-auto rounded-md bg-white px-1.5 py-1 sm:h-12"
+            />
           </Link>
-          <Link href="/production" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
-            בדיקות ייצור
-          </Link>
-          <Link href="/subcontractors" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
-            קבלני משנה
-          </Link>
-          <Link href="/supplier-contacts" className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
-            פניות לספקים
-            {openSupplierContacts > 0 && (
-              <span className="ms-2 rounded-full bg-red-600 px-2 py-0.5 text-xs font-semibold">
-                {openSupplierContacts}
-              </span>
-            )}
-          </Link>
-          <span className="opacity-90">{user.name}</span>
-          <form action={logout}>
-            <button className="rounded-lg bg-white/10 px-3 py-1.5 hover:bg-white/20">
-              יציאה
-            </button>
-          </form>
+          <p className="flex-1 truncate text-center text-base font-bold sm:text-xl">
+            <span className="hidden sm:inline">סדובסקי · </span>
+            איכות ובקלות
+          </p>
+          <div className="flex shrink-0 items-center gap-1.5 text-sm">
+            <span className="hidden max-w-32 truncate opacity-90 sm:inline">{user.name}</span>
+            <form action={logout}>
+              <button className="min-h-9 rounded-lg bg-white/10 px-3 font-medium hover:bg-white/20">
+                יציאה
+              </button>
+            </form>
+          </div>
         </div>
       </header>
+      <MainNav openSupplierContacts={openSupplierContacts} />
       <main className="flex flex-1 flex-col">{children}</main>
     </div>
   );

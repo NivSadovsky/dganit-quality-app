@@ -3,6 +3,7 @@
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { fileUrl } from "@/lib/fileUrl";
+import { PlusIcon } from "@/components/ui";
 import { MAX_SUBCONTRACTOR_PHOTOS } from "@/lib/production";
 import {
   deleteSubcontractorPhoto,
@@ -60,13 +61,12 @@ export function GeneralDetailsCard({
   const general = useDetailField(inspectionId, "generalText", details.generalText);
   const failed = description.error || code.error || inspector.error || general.error;
 
-  const input =
-    "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm read-only:bg-zinc-50";
+  const input = "field";
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200">
-      <h2 className="mb-3 font-bold text-brand">פרטים כלליים</h2>
+    <div className="card">
+      <h2 className="mb-3 text-base font-bold text-brand">פרטים כלליים</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-xs text-zinc-500 sm:col-span-2">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-zinc-500 sm:col-span-2">
           תיאור המוצר
           <input
             value={description.value}
@@ -76,7 +76,7 @@ export function GeneralDetailsCard({
             className={input}
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-zinc-500">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-zinc-500">
           קוד פריט
           <input
             value={code.value}
@@ -86,7 +86,7 @@ export function GeneralDetailsCard({
             className={input}
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-zinc-500">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-zinc-500">
           שם הבודק/ת
           <input
             value={inspector.value}
@@ -96,7 +96,7 @@ export function GeneralDetailsCard({
             className={input}
           />
         </label>
-        <label className="flex flex-col gap-1 text-xs text-zinc-500 sm:col-span-2">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-zinc-500 sm:col-span-2">
           כללי
           <textarea
             rows={3}
@@ -109,7 +109,7 @@ export function GeneralDetailsCard({
           />
         </label>
       </div>
-      {failed && <p className="mt-2 text-xs text-red-600">השמירה נכשלה — נסו שוב</p>}
+      {failed && <p role="alert" className="mt-2 text-sm text-red-600">השמירה נכשלה — נסו שוב</p>}
     </div>
   );
 }
@@ -125,8 +125,8 @@ export function RemarksCard({
 }) {
   const field = useDetailField(inspectionId, "remarks", remarks);
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200">
-      <h2 className="mb-2 font-bold text-brand">הערות</h2>
+    <div className="card">
+      <h2 className="mb-2 text-base font-bold text-brand">הערות</h2>
       <textarea
         rows={4}
         value={field.value}
@@ -134,9 +134,9 @@ export function RemarksCard({
         onChange={(e) => field.setValue(e.target.value)}
         onBlur={field.onBlur}
         placeholder="הערות במלל חופשי — יופיעו בסוף הדוח"
-        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm read-only:bg-zinc-50"
+        className="field"
       />
-      {field.error && <p className="mt-2 text-xs text-red-600">השמירה נכשלה — נסו שוב</p>}
+      {field.error && <p role="alert" className="mt-2 text-sm text-red-600">השמירה נכשלה — נסו שוב</p>}
     </div>
   );
 }
@@ -178,8 +178,8 @@ export function PhotosCard({
   };
 
   return (
-    <div className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200">
-      <h2 className="mb-3 font-bold text-brand">תמונות</h2>
+    <div className="card">
+      <h2 className="mb-3 text-base font-bold text-brand">תמונות</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {photos.map((photo) => (
           <div key={photo.id} className="flex flex-col gap-1">
@@ -195,7 +195,7 @@ export function PhotosCard({
                 if ((e.target.value.trim() || null) === (photo.note ?? null)) return;
                 startTransition(() => updateSubcontractorPhotoNote(photo.id, e.target.value));
               }}
-              className="rounded-lg border border-zinc-200 px-2 py-1 text-xs"
+              className="field min-h-9 px-2.5 py-1 text-xs"
             />
             {!readOnly && (
               <button
@@ -206,7 +206,7 @@ export function PhotosCard({
                     router.refresh();
                   })
                 }
-                className="text-xs text-zinc-400 underline"
+                className="min-h-9 text-sm text-zinc-500 underline underline-offset-2 hover:text-red-600"
               >
                 מחיקה
               </button>
@@ -215,9 +215,9 @@ export function PhotosCard({
         ))}
 
         {!readOnly && photos.length < MAX_SUBCONTRACTOR_PHOTOS && (
-          <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-zinc-300 text-zinc-400 hover:border-brand hover:text-brand">
-            <span className="text-2xl">{uploading ? "…" : "+"}</span>
-            <span className="text-xs">הוספת תמונה</span>
+          <label className="flex aspect-square cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-zinc-300 bg-white text-zinc-500 transition-colors hover:border-brand hover:bg-brand-tint hover:text-brand">
+            {uploading ? <span className="text-2xl leading-none">…</span> : <PlusIcon className="size-7" />}
+            <span className="text-sm font-medium">הוספת תמונה</span>
             <input
               ref={inputRef}
               type="file"
@@ -234,7 +234,7 @@ export function PhotosCard({
           הגעתם למספר המרבי של {MAX_SUBCONTRACTOR_PHOTOS} תמונות
         </p>
       )}
-      {error && <p className="mt-2 text-center text-sm text-red-600">{error}</p>}
+      {error && <p role="alert" className="mt-2 text-center text-sm text-red-600">{error}</p>}
     </div>
   );
 }

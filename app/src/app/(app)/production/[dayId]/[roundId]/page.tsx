@@ -1,6 +1,6 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { BackLink } from "@/components/ui";
 import { requireUser } from "@/lib/auth";
 import { formatDayString, weekdayHe } from "@/lib/israelTime";
 import type { CheckState } from "@/lib/production";
@@ -49,14 +49,12 @@ export default async function RoundPage({
 
   return (
     <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col gap-4 p-4">
-      <Link href={`/production/${dayId}`} className="text-sm text-brand underline">
-        חזרה ליום {formatDayString(round.day.date)}
-      </Link>
+      <BackLink href={`/production/${dayId}`}>חזרה ליום {formatDayString(round.day.date)}</BackLink>
       <div>
-        <h1 className="text-xl font-bold text-brand">בדיקה {round.number}</h1>
+        <h1 className="text-2xl font-bold text-brand">בדיקה {round.number}</h1>
         <p className="text-sm text-zinc-500">
-          {weekdayHe(round.day.date)}, {formatDayString(round.day.date)} · נפתחה על ידי{" "}
-          {round.createdBy.name}
+          {weekdayHe(round.day.date)}, <span className="tabular">{formatDayString(round.day.date)}</span> ·
+          נפתחה על ידי {round.createdBy.name}
         </p>
       </div>
 

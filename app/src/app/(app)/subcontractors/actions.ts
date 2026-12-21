@@ -8,6 +8,7 @@ import { requireUser } from "@/lib/auth";
 import { DATE_STRING_RE } from "@/lib/israelTime";
 import { MAX_SUBCONTRACTOR_PHOTOS, MAX_SUBCONTRACTOR_PRODUCTS } from "@/lib/production";
 import { deleteFile, saveFile } from "@/lib/storage";
+import { compressPhoto } from "@/lib/image";
 
 const startSchema = z.object({
   date: z.string().regex(DATE_STRING_RE, "תאריך לא תקין"),
@@ -165,9 +166,9 @@ export async function uploadSubcontractorPhoto(inspectionId: string, formData: F
   }
 
   const rawExt = file.name.split(".").pop()?.toLowerCase() ?? "";
-  const ext = /^[a-z0-9]{1,5}$/.test(rawExt) ? rawExt : "jpg";
-  const buffer = Buffer.from(await file.arrayBuffer());
-  const url = await saveFile(`subcontractor-photos/${inspectionId}/${Date.now()}.${ext}`, buffer);
+  const photo = await compressPhoto(Buffer.from(await file.arrayBuffer()));
+  const ext = photo.ext || (/^[a-z0-9]{1,5}$/.test(rawExt) ? rawExt : "jpg");
+  const url = await saveFile(`subcontractor-photos/${inspectionId}/${Date.now()}.${ext}`, photo.data);
 
   const last = await db.subcontractorPhoto.aggregate({ where: { inspectionId }, _max: { order: true } });
   await db.subcontractorPhoto.create({

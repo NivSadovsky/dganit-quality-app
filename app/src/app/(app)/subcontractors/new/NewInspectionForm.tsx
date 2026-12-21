@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { useFormStatus } from "react-dom";
 import { startSubcontractorInspection } from "../actions";
+import { PlusIcon } from "@/components/ui";
 
 function SubmitButton({ disabled }: { disabled: boolean }) {
   const { pending } = useFormStatus();
@@ -10,7 +11,7 @@ function SubmitButton({ disabled }: { disabled: boolean }) {
     <button
       type="submit"
       disabled={disabled || pending}
-      className="w-full rounded-xl bg-brand px-5 py-3.5 text-lg font-bold text-white disabled:opacity-50"
+      className="min-h-14 w-full rounded-2xl bg-brand px-5 text-lg font-bold text-white shadow-sm transition-colors hover:bg-brand-dark disabled:opacity-50"
     >
       {pending ? "פותח בדיקה..." : "התחלת בדיקה"}
     </button>
@@ -34,29 +35,30 @@ export function NewInspectionForm({
   return (
     <form
       action={startSubcontractorInspection}
-      className="flex flex-col gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-zinc-200"
+      className="card flex flex-col gap-5"
     >
-      <label className="flex flex-col gap-1 text-sm">
-        <span className="text-zinc-500">תאריך הבדיקה</span>
+      <label className="flex flex-col gap-1.5 text-sm">
+        <span className="font-medium text-zinc-600">תאריך הבדיקה</span>
         <input
           type="date"
           name="date"
           defaultValue={today}
           required
-          className="rounded-lg border border-zinc-300 px-3 py-2"
+          className="field"
         />
       </label>
 
       <div className="flex flex-col gap-2 text-sm">
-        <span className="text-zinc-500">קבלן</span>
+        <span className="font-medium text-zinc-600">קבלן</span>
         <div className="flex flex-wrap gap-2">
           {subcontractors.map((s) => (
             <button
               type="button"
               key={s}
               onClick={() => setSelected(s)}
-              className={`rounded-lg px-4 py-2 font-medium ${
-                selected === s ? "bg-brand text-white" : "bg-zinc-100 text-zinc-700"
+              aria-pressed={selected === s}
+              className={`min-h-11 rounded-xl px-4 font-semibold transition-colors ${
+                selected === s ? "bg-brand text-white" : "bg-zinc-100 text-zinc-700 hover:bg-zinc-200"
               }`}
             >
               {s}
@@ -65,11 +67,13 @@ export function NewInspectionForm({
           <button
             type="button"
             onClick={() => setSelected(ADD_NEW)}
-            className={`rounded-lg px-4 py-2 font-medium ${
-              adding ? "bg-brand text-white" : "bg-zinc-100 text-brand"
+            aria-pressed={adding}
+            className={`inline-flex min-h-11 items-center gap-1.5 rounded-xl px-4 font-semibold transition-colors ${
+              adding ? "bg-brand text-white" : "bg-brand-tint text-brand hover:bg-zinc-200"
             }`}
           >
-            ➕ קבלן חדש
+            <PlusIcon className="size-4" />
+            קבלן חדש
           </button>
         </div>
         {adding && (
@@ -78,7 +82,7 @@ export function NewInspectionForm({
             value={newName}
             onChange={(e) => setNewName(e.target.value)}
             placeholder="שם הקבלן — יישמר ברשימה"
-            className="rounded-lg border border-zinc-300 px-3 py-2"
+            className="field"
           />
         )}
         <input type="hidden" name="name" value={name} />

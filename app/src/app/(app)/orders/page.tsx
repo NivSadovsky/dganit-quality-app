@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { toneFromInspections } from "@/lib/inspectionTone";
+import { DownloadIcon, PlusIcon } from "@/components/ui";
 import { OrdersList, type OrderListRow } from "./OrdersList";
 
 function formatDate(d: Date) {
@@ -49,24 +50,28 @@ export default async function OrdersPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-xl font-bold text-brand">הזמנות</h1>
-        <a
-          href="/export/inspections"
-          className="rounded-xl bg-white px-4 py-2 text-sm font-semibold text-brand ring-1 ring-brand"
-        >
-          הורדת אקסל
-        </a>
-        <Link
-          href="/orders/import"
-          className="rounded-xl bg-brand px-4 py-2 text-sm font-semibold text-white"
-        >
-          + ייבוא הזמנה
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h1 className="text-2xl font-bold text-brand">הזמנות</h1>
+        <div className="flex items-center gap-2">
+          <a
+            href="/export/inspections"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-brand ring-1 ring-brand/40 transition-colors hover:bg-brand-tint"
+          >
+            <DownloadIcon className="size-4" />
+            הורדת אקסל
+          </a>
+          <Link
+            href="/orders/import"
+            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-brand px-4 text-sm font-semibold text-white transition-colors hover:bg-brand-dark"
+          >
+            <PlusIcon className="size-4" />
+            ייבוא הזמנה
+          </Link>
+        </div>
       </div>
 
       {orders.length === 0 ? (
-        <p className="rounded-2xl bg-white p-6 text-center text-sm text-zinc-500 ring-1 ring-zinc-200">
+        <p className="card p-6 text-center text-sm text-zinc-500">
           אין עדיין הזמנות במערכת. ניתן לייבא הזמנת רכש חדשה.
         </p>
       ) : (
