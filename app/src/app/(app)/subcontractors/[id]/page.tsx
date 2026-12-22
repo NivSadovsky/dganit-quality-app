@@ -42,10 +42,9 @@ export default async function SubcontractorInspectionPage({
 
       <GeneralDetailsCard
         inspectionId={inspection.id}
+        subcontractorName={inspection.subcontractor.name}
         readOnly={inspection.status === "FINISHED"}
         details={{
-          productDescription: inspection.productDescription,
-          itemCode: inspection.itemCode,
           inspectorName: inspection.inspectorName,
           generalText: inspection.generalText,
           remarks: inspection.remarks,

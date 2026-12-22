@@ -12,7 +12,7 @@ import {
   uploadSubcontractorPhoto,
 } from "../actions";
 
-type DetailKey = "productDescription" | "itemCode" | "inspectorName" | "generalText" | "remarks";
+type DetailKey = "inspectorName" | "generalText" | "remarks";
 
 // One text field that saves itself when you leave it, skipping the save if
 // nothing changed since the last one the server confirmed.
@@ -39,8 +39,6 @@ function useDetailField(inspectionId: string, key: DetailKey, initial: string | 
 }
 
 export type Details = {
-  productDescription: string | null;
-  itemCode: string | null;
   inspectorName: string | null;
   generalText: string | null;
   remarks: string | null;
@@ -48,44 +46,24 @@ export type Details = {
 
 export function GeneralDetailsCard({
   inspectionId,
+  subcontractorName,
   readOnly,
   details,
 }: {
   inspectionId: string;
+  subcontractorName: string;
   readOnly: boolean;
   details: Details;
 }) {
-  const description = useDetailField(inspectionId, "productDescription", details.productDescription);
-  const code = useDetailField(inspectionId, "itemCode", details.itemCode);
   const inspector = useDetailField(inspectionId, "inspectorName", details.inspectorName);
   const general = useDetailField(inspectionId, "generalText", details.generalText);
-  const failed = description.error || code.error || inspector.error || general.error;
+  const failed = inspector.error || general.error;
 
   const input = "field";
   return (
     <div className="card">
       <h2 className="mb-3 text-base font-bold text-brand">פרטים כלליים</h2>
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-500 sm:col-span-2">
-          תיאור המוצר
-          <input
-            value={description.value}
-            readOnly={readOnly}
-            onChange={(e) => description.setValue(e.target.value)}
-            onBlur={description.onBlur}
-            className={input}
-          />
-        </label>
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-500">
-          קוד פריט
-          <input
-            value={code.value}
-            readOnly={readOnly}
-            onChange={(e) => code.setValue(e.target.value)}
-            onBlur={code.onBlur}
-            className={input}
-          />
-        </label>
         <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-500">
           שם הבודק/ת
           <input
@@ -96,6 +74,12 @@ export function GeneralDetailsCard({
             className={input}
           />
         </label>
+        <div className="flex flex-col gap-1.5 text-xs font-medium text-slate-500">
+          קבלן משנה
+          <p className="flex min-h-11 items-center rounded-xl bg-slate-100 px-3 text-base font-semibold text-slate-800">
+            {subcontractorName}
+          </p>
+        </div>
         <label className="flex flex-col gap-1.5 text-xs font-medium text-slate-500 sm:col-span-2">
           כללי
           <textarea

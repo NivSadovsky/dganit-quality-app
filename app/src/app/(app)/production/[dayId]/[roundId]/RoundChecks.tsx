@@ -257,9 +257,9 @@ function MachineCard({
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
-                  ["length", "אורך"],
-                  ["width", "רוחב"],
-                  ["thickness", "עובי"],
+                  ["length", "אורך (מ״מ)"],
+                  ["width", "רוחב (מ״מ)"],
+                  ["thickness", "עובי (מ״מ)"],
                 ] as const
               ).map(([key, label]) => (
                 <label key={key} className="flex flex-col gap-1 text-xs font-medium text-slate-500">

@@ -97,7 +97,7 @@ const ROWS: RowDef[] = [
   {
     // Same stacked layout as the paper sheet: the label lists the three
     // measurements and the values sit under it, one per line.
-    label: "מידת המוצר\nאורך\nרוחב\nעובי",
+    label: "מידת המוצר\nאורך (מ״מ)\nרוחב (מ״מ)\nעובי (מ״מ)",
     value: (c) => {
       if (c.inactive) return "";
       const parts = [c.length, c.width, c.thickness];

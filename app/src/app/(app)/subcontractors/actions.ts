@@ -128,8 +128,6 @@ export async function setSubcontractorInspectionStatus(
 
 const detailsSchema = z
   .object({
-    productDescription: z.string().trim().max(300).nullable(),
-    itemCode: z.string().trim().max(80).nullable(),
     inspectorName: z.string().trim().max(80).nullable(),
     generalText: z.string().trim().max(4000).nullable(),
     remarks: z.string().trim().max(4000).nullable(),

@@ -156,27 +156,21 @@ export async function renderSubcontractorPdf(
         <Text style={styles.sectionTitle}>פרטים כלליים</Text>
         <View style={styles.detailsBox}>
           <View style={styles.kvGrid}>
-            <View style={styles.kvFull}>
-              <Text style={styles.kvLabel}>תיאור המוצר:</Text>
-              <View style={styles.kvValue}>
-                <BidiText text={inspection.productDescription || "—"} />
-              </View>
-            </View>
             <View style={styles.kvItem}>
-              <Text style={styles.kvLabel}>קוד פריט:</Text>
-              <View style={styles.kvValue}>
-                <BidiText text={inspection.itemCode || "—"} />
-              </View>
-            </View>
-            <View style={styles.kvItem}>
-              <Text style={styles.kvLabel}>שם הבודק/ת:</Text>
+              <Text style={styles.kvLabel}>שם הבודק/ת</Text>
               <View style={styles.kvValue}>
                 <BidiText text={inspection.inspectorName || "—"} />
               </View>
             </View>
+            <View style={styles.kvItem}>
+              <Text style={styles.kvLabel}>קבלן משנה</Text>
+              <View style={styles.kvValue}>
+                <BidiText text={inspection.subcontractor.name} />
+              </View>
+            </View>
             {inspection.generalText && (
               <View style={styles.kvFull}>
-                <Text style={styles.kvLabel}>כללי:</Text>
+                <Text style={styles.kvLabel}>כללי</Text>
                 <View style={styles.kvValue}>
                   <BidiText text={inspection.generalText} />
                 </View>

@@ -3,7 +3,7 @@ import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { OpenRoundButton } from "./OpenRoundButton";
 import { formatDayString, israelDateString, weekdayHe } from "@/lib/israelTime";
-import { ChevronIcon } from "@/components/ui";
+import { ChevronIcon, DownloadIcon } from "@/components/ui";
 
 export default async function ProductionPage() {
   await requireUser();
@@ -17,7 +17,16 @@ export default async function ProductionPage() {
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col gap-4 p-4">
-      <h1 className="text-2xl font-bold text-brand">בדיקות ייצור</h1>
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+        <h1 className="text-2xl font-bold text-brand">בדיקות ייצור</h1>
+        <a
+          href="/export/production-issues"
+          className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white px-4 text-sm font-semibold text-brand ring-1 ring-brand/40 transition-colors hover:bg-brand-tint"
+        >
+          <DownloadIcon className="size-4" />
+          אקסל חריגות
+        </a>
+      </div>
 
       <div className="card">
         <p className="mb-3 text-sm text-slate-500">
