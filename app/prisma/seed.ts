@@ -6,17 +6,20 @@ const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL });
 const db = new PrismaClient({ adapter });
 
 async function main() {
-  await db.user.upsert({
-    where: { code: "066716259" },
-    update: {},
-    create: { name: "דגנית", code: "066716259", role: "INSPECTOR" },
-  });
-
-  await db.user.upsert({
-    where: { code: "100000001" },
-    update: {},
-    create: { name: "מנהל/ת ייבוא", code: "100000001", role: "ADMIN" },
-  });
+  // Login codes are secrets and never live in the repository: they come from
+  // the environment (e.g. SEED_ADMIN_CODE=… npx prisma db seed).
+  const seedUsers = [
+    { env: "SEED_ADMIN_CODE", name: "מנהל/ת ייבוא", role: "ADMIN" },
+    { env: "SEED_INSPECTOR_CODE", name: "דגנית", role: "INSPECTOR" },
+  ];
+  for (const { env, name, role } of seedUsers) {
+    const code = process.env[env];
+    if (!code || !/^\d{9}$/.test(code)) {
+      console.warn(`Skipping user ${name}: set ${env} to a 9-digit code.`);
+      continue;
+    }
+    await db.user.upsert({ where: { code }, update: {}, create: { name, code, role } });
+  }
 
   await db.inspectionCounter.upsert({
     where: { id: 1 },
