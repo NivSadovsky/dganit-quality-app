@@ -124,11 +124,16 @@ export async function renderSubcontractorPdf(
 ): Promise<Buffer> {
   const logoPath = join(process.cwd(), "public", "logo.png");
   const { landscape, portrait } = await groupPhotosByOrientation(
-    inspection.photos.map((p) => ({
-      id: p.id,
-      note: p.note,
-      absPath: storageAbsPath(p.url),
-    })),
+    // Product photos first, in product order and captioned with the product,
+    // then the general photos of the inspection.
+    [
+      ...inspection.products.flatMap((product, i) =>
+        inspection.photos
+          .filter((p) => p.productId === product.id)
+          .map((p) => ({ ...p, note: [`מוצר ${i + 1}`, product.name].filter(Boolean).join(" · ") })),
+      ),
+      ...inspection.photos.filter((p) => !p.productId),
+    ].map((p) => ({ id: p.id, note: p.note, absPath: storageAbsPath(p.url) })),
   );
   const issues = inspection.products.filter(
     (p) => p.visual === "ISSUE" || p.dimensionsStatus === "NOT_OK",

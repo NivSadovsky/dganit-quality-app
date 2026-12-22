@@ -292,7 +292,7 @@ model ProductionCheck {
   edgesNote   String?
   welding     String?
   weldingNote String?
-  holes       String? // חורים בתפר
+  holes       String? // תפר/בד
   holesNote   String?
 
   // Free text, as on the sheet
@@ -361,6 +361,8 @@ model SubcontractorProduct {
   inspectionId String
   inspection   SubcontractorInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
 
+  photos SubcontractorPhoto[]
+
   @@unique([inspectionId, position])
 }
 
@@ -374,4 +376,10 @@ model SubcontractorPhoto {
 
   inspectionId String
   inspection   SubcontractorInspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+
+  // Set for a photo of one product; empty for a general photo of the inspection.
+  productId String?
+  product   SubcontractorProduct? @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
 }

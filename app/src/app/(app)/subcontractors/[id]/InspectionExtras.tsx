@@ -163,7 +163,7 @@ export function PhotosCard({
 
   return (
     <div className="card">
-      <h2 className="mb-3 text-base font-bold text-brand">תמונות</h2>
+      <h2 className="mb-3 text-base font-bold text-brand">תמונות כלליות</h2>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {photos.map((photo) => (
           <div key={photo.id} className="flex flex-col gap-1">

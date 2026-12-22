@@ -6,7 +6,11 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { requireUser } from "@/lib/auth";
 import { DATE_STRING_RE } from "@/lib/israelTime";
-import { MAX_SUBCONTRACTOR_PHOTOS, MAX_SUBCONTRACTOR_PRODUCTS } from "@/lib/production";
+import {
+  MAX_PRODUCT_PHOTOS,
+  MAX_SUBCONTRACTOR_PHOTOS,
+  MAX_SUBCONTRACTOR_PRODUCTS,
+} from "@/lib/production";
 import { deleteFile, saveFile } from "@/lib/storage";
 import { compressPhoto } from "@/lib/image";
 
@@ -104,12 +108,13 @@ export async function deleteSubcontractorProduct(productId: string) {
   await requireUser();
   const product = await db.subcontractorProduct.findUniqueOrThrow({
     where: { id: productId },
-    select: { inspectionId: true },
+    select: { inspectionId: true, photos: { select: { url: true } } },
   });
   await assertOpen(product.inspectionId);
   const count = await db.subcontractorProduct.count({ where: { inspectionId: product.inspectionId } });
   if (count <= 1) throw new Error("בבדיקה חייב להיות לפחות מוצר אחד");
   await db.subcontractorProduct.delete({ where: { id: productId } });
+  await Promise.all(product.photos.map((photo) => deleteFile(photo.url)));
   revalidatePath(`/subcontractors/${product.inspectionId}`);
 }
 
@@ -151,17 +156,26 @@ export async function updateSubcontractorDetails(
 
 // ---- photos ---------------------------------------------------------------
 
-export async function uploadSubcontractorPhoto(inspectionId: string, formData: FormData) {
+export async function uploadSubcontractorPhoto(
+  inspectionId: string,
+  formData: FormData,
+  productId: string | null = null
+) {
   await requireUser();
   await assertOpen(inspectionId);
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) throw new Error("לא נבחר קובץ");
   if (!file.type.startsWith("image/")) throw new Error("ניתן להעלות תמונות בלבד");
 
-  const count = await db.subcontractorPhoto.count({ where: { inspectionId } });
-  if (count >= MAX_SUBCONTRACTOR_PHOTOS) {
-    throw new Error(`ניתן להעלות עד ${MAX_SUBCONTRACTOR_PHOTOS} תמונות`);
+  if (productId) {
+    await db.subcontractorProduct.findFirstOrThrow({
+      where: { id: productId, inspectionId },
+      select: { id: true },
+    });
   }
+  const limit = productId ? MAX_PRODUCT_PHOTOS : MAX_SUBCONTRACTOR_PHOTOS;
+  const count = await db.subcontractorPhoto.count({ where: { inspectionId, productId } });
+  if (count >= limit) throw new Error(`ניתן להעלות עד ${limit} תמונות`);
 
   const rawExt = file.name.split(".").pop()?.toLowerCase() ?? "";
   const photo = await compressPhoto(Buffer.from(await file.arrayBuffer()));
@@ -170,7 +184,7 @@ export async function uploadSubcontractorPhoto(inspectionId: string, formData: F
 
   const last = await db.subcontractorPhoto.aggregate({ where: { inspectionId }, _max: { order: true } });
   await db.subcontractorPhoto.create({
-    data: { inspectionId, url, order: (last._max.order ?? -1) + 1 },
+    data: { inspectionId, productId, url, order: (last._max.order ?? -1) + 1 },
   });
   revalidatePath(`/subcontractors/${inspectionId}`);
 }

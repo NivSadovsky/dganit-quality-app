@@ -4,11 +4,14 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   addSubcontractorProduct,
+  deleteSubcontractorPhoto,
   deleteSubcontractorProduct,
   setSubcontractorInspectionStatus,
   updateSubcontractorProduct,
+  uploadSubcontractorPhoto,
 } from "../actions";
-import { MAX_SUBCONTRACTOR_PRODUCTS } from "@/lib/production";
+import { MAX_PRODUCT_PHOTOS, MAX_SUBCONTRACTOR_PRODUCTS } from "@/lib/production";
+import { fileUrl } from "@/lib/fileUrl";
 import { AlertIcon, CheckCircleIcon, OkNotOk, PlusIcon } from "@/components/ui";
 
 type ProductRow = {
@@ -20,6 +23,7 @@ type ProductRow = {
   dimensionsStatus: "OK" | "NOT_OK" | null;
   visual: "OK" | "ISSUE" | null;
   visualNote: string | null;
+  photos: { id: string; url: string }[];
 };
 
 export function InspectionProducts({
@@ -71,7 +75,9 @@ export function InspectionProducts({
         <ProductCard
           key={p.id}
           number={index + 1}
+          inspectionId={inspectionId}
           initial={p}
+          photos={p.photos}
           readOnly={finished}
           canDelete={!finished && products.length > 1}
           onDelete={() => run(() => deleteSubcontractorProduct(p.id))}
@@ -117,14 +123,18 @@ export function InspectionProducts({
 }
 
 function ProductCard({
+  inspectionId,
   number,
   initial,
+  photos,
   readOnly,
   canDelete,
   onDelete,
 }: {
+  inspectionId: string;
   number: number;
   initial: ProductRow;
+  photos: ProductRow["photos"];
   readOnly: boolean;
   canDelete: boolean;
   onDelete: () => void;
@@ -136,7 +146,7 @@ function ProductCard({
   // What the server last confirmed (the visible text changes on every keystroke).
   const saved = useRef(initial);
 
-  const save = (patch: Partial<Omit<ProductRow, "id">>) => {
+  const save = (patch: Partial<Omit<ProductRow, "id" | "photos">>) => {
     setRow((r) => ({ ...r, ...patch }));
     setError(false);
     startTransition(async () => {
@@ -248,11 +258,104 @@ function ProductCard({
           />
         )}
       </div>
+      <ProductPhotos
+        inspectionId={inspectionId}
+        productId={initial.id}
+        photos={photos}
+        readOnly={readOnly}
+      />
       {error && (
         <p role="alert" className="mt-2 text-sm text-red-600">
           השמירה נכשלה — נסו שוב
         </p>
       )}
     </section>
+  );
+}
+
+function ProductPhotos({
+  inspectionId,
+  productId,
+  photos,
+  readOnly,
+}: {
+  inspectionId: string;
+  productId: string;
+  photos: ProductRow["photos"];
+  readOnly: boolean;
+}) {
+  const router = useRouter();
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+  const canAdd = !readOnly && photos.length < MAX_PRODUCT_PHOTOS;
+
+  const run = async (fn: () => Promise<unknown>) => {
+    setBusy(true);
+    setError(false);
+    try {
+      await fn();
+      router.refresh();
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const upload = (input: HTMLInputElement) => {
+    const file = input.files?.[0];
+    if (!file) return;
+    const data = new FormData();
+    data.set("file", file);
+    input.value = "";
+    void run(() => uploadSubcontractorPhoto(inspectionId, data, productId));
+  };
+
+  if (!canAdd && photos.length === 0) return null;
+
+  return (
+    <div className="mt-2">
+      {photos.length > 0 && (
+        <div className="grid grid-cols-3 gap-2">
+          {photos.map((photo) => (
+            <div key={photo.id} className="flex flex-col">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={fileUrl(photo.url)}
+                alt=""
+                className="aspect-square w-full rounded-xl bg-slate-100 object-cover"
+              />
+              {!readOnly && (
+                <button
+                  disabled={busy}
+                  onClick={() => void run(() => deleteSubcontractorPhoto(photo.id))}
+                  className="min-h-9 text-sm text-slate-500 underline underline-offset-2 hover:text-red-600"
+                >
+                  מחיקת תמונה
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+      {canAdd && (
+        <label className="mt-2 flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-xl border-2 border-dashed border-slate-300 bg-white text-sm font-medium text-slate-600 transition-colors hover:border-brand hover:text-brand">
+          <PlusIcon className="size-4" />
+          {busy ? "מעלה תמונה…" : "הוספת תמונה למוצר"}
+          <input
+            type="file"
+            accept="image/*"
+            className="hidden"
+            disabled={busy}
+            onChange={(e) => upload(e.target)}
+          />
+        </label>
+      )}
+      {error && (
+        <p role="alert" className="mt-1 text-center text-sm text-red-600">
+          פעולת התמונה נכשלה, נסו שוב
+        </p>
+      )}
+    </div>
   );
 }

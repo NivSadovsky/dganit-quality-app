@@ -63,6 +63,9 @@ export default async function SubcontractorInspectionPage({
           dimensionsStatus: p.dimensionsStatus as "OK" | "NOT_OK" | null,
           visual: p.visual as "OK" | "ISSUE" | null,
           visualNote: p.visualNote,
+          photos: inspection.photos
+            .filter((photo) => photo.productId === p.id)
+            .map((photo) => ({ id: photo.id, url: photo.url })),
         }))}
       />
 
@@ -74,7 +77,9 @@ export default async function SubcontractorInspectionPage({
       <PhotosCard
         inspectionId={inspection.id}
         readOnly={inspection.status === "FINISHED"}
-        photos={inspection.photos.map((p) => ({ id: p.id, url: p.url, note: p.note }))}
+        photos={inspection.photos
+          .filter((p) => !p.productId)
+          .map((p) => ({ id: p.id, url: p.url, note: p.note }))}
       />
     </div>
   );
